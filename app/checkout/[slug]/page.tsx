@@ -5,6 +5,7 @@ import { requireUser } from '@/lib/auth';
 import CopyButton from '@/components/CopyButton';
 import SubmitButton from '@/components/SubmitButton';
 import { submitOrder } from './actions';
+import { PAY_INSTAPAY, PAY_VODAFONE_CASH, priceOf, fmt } from '@/lib/pricing';
 
 export default async function Checkout({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string>> }) {
   const { slug } = await params;
@@ -15,8 +16,9 @@ export default async function Checkout({ params, searchParams }: { params: Promi
   if (!c) notFound();
   if (c.status === 'soon') redirect(`/courses/${slug}`);
 
-  const insta = process.env.NEXT_PUBLIC_INSTAPAY_HANDLE || '—';
-  const voda = process.env.NEXT_PUBLIC_VODAFONE_CASH_NUMBER || '—';
+  const insta = PAY_INSTAPAY;
+  const voda = PAY_VODAFONE_CASH;
+  const price = priceOf(c);
 
   return (
     <section className="container-x max-w-3xl py-12">
@@ -31,7 +33,8 @@ export default async function Checkout({ params, searchParams }: { params: Promi
           <h2 className="mb-4 text-lg font-bold text-ink">{t.step_pay}</h2>
           <div className="mb-4 rounded-sheet bg-red-50 p-4 text-center">
             <div className="text-sm text-ink-soft">{t.amount}</div>
-            <div className="text-3xl font-bold text-brand-red">{c.price_egp} {t.egp}</div>
+            <div className="text-3xl font-bold text-brand-red">{fmt(price.final)} {t.egp}</div>
+            {price.pct > 0 && <div className="mt-1 text-sm text-ink-mute"><s>{fmt(price.list)} {t.egp}</s> · {locale === 'ar' ? `خصم ${price.pct}%` : `${price.pct}% off`}</div>}
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {[

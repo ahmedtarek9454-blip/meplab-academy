@@ -7,6 +7,15 @@ import { approveOrder, rejectOrder, approveDevice, rejectDevice } from './action
 
 export const dynamic = 'force-dynamic';
 
+/** wa.me link for a student's phone (Egyptian 01… → 201…). */
+function waLink(phone?: string | null) {
+  let d = String(phone || '').replace(/\D/g, '');
+  if (!d) return null;
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.startsWith('01') && d.length === 11) d = '2' + d;
+  return d.length >= 10 ? `https://wa.me/${d}` : null;
+}
+
 export default async function Admin() {
   const { supabase } = await requireAdmin();
   const { t, locale } = await getT();
@@ -71,6 +80,7 @@ export default async function Admin() {
                 <div>
                   <div className="font-bold text-ink">{o.profiles?.full_name || '—'}</div>
                   <div className="text-sm text-ink-mute" dir="ltr">{o.profiles?.email} · {o.profiles?.phone}</div>
+                  {waLink(o.profiles?.phone) && <a href={waLink(o.profiles?.phone)!} target="_blank" rel="noopener" className="mt-1 inline-block text-sm font-semibold text-green-700 hover:underline">واتساب الطالب ←</a>}
                 </div>
                 <span className="badge bg-amber-100 text-amber-800">{t.status_pending}</span>
               </div>
@@ -141,7 +151,7 @@ export default async function Admin() {
           <tbody className="divide-y divide-line">
             {(recent ?? []).map((o: any) => (
               <tr key={o.id}>
-                <td className="px-4 py-3">{o.profiles?.full_name}<div className="text-xs text-ink-mute" dir="ltr">{o.profiles?.phone}</div></td>
+                <td className="px-4 py-3">{o.profiles?.full_name}<div className="text-xs text-ink-mute" dir="ltr">{o.profiles?.phone}</div>{o.status === 'approved' && waLink(o.profiles?.phone) && <a href={waLink(o.profiles?.phone)!} target="_blank" rel="noopener" className="text-xs font-semibold text-green-700 hover:underline">ابعت ملف التفعيل ←</a>}</td>
                 <td className="px-4 py-3">{L(o.courses, 'title', locale)}</td>
                 <td className="px-4 py-3">{methodName(o.method)} · {o.amount}</td>
                 <td className="px-4 py-3">

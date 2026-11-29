@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { getT } from '@/lib/i18n';
 import { safeCourses } from '@/lib/data/courses';
 import { SUPABASE_READY } from '@/lib/supabase/env';
-import { SHOW_PRICES } from '@/lib/features';
+import { SALES_OPEN as SHOW_PRICES } from '@/lib/features';
 import CourseCard from '@/components/CourseCard';
 import { Mark } from '@/components/Logo';
 import { RedlinePlan, RedlineCv } from '@/components/Redline';

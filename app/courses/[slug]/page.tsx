@@ -13,7 +13,8 @@ import { contactLinks } from '@/lib/contact';
 import TrackView, { TrackLink } from '@/components/TrackView';
 import Testimonials from '@/components/Testimonials';
 import { SUPABASE_READY } from '@/lib/supabase/env';
-import { SHOW_PRICES } from '@/lib/features';
+import { priceVisible } from '@/lib/pricing';
+import PriceTag from '@/components/PriceTag';
 
 const lines = (s: string) => (s || '').split('\n').map((x) => x.trim()).filter(Boolean);
 
@@ -150,7 +151,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
           <div className="sheet overflow-hidden">
             <div className="h-1.5" style={{ background: sys.color }} />
             <div className="p-6">
-              {soon ? <div className="text-2xl font-bold text-ink">{ar ? 'قريبًا' : 'Coming soon'}</div> : SHOW_PRICES ? <div className="text-[2.25rem] font-bold leading-none text-ink">{c.price_egp} <span className="text-base font-medium text-ink-soft">{t.egp}</span></div> : <div className="text-2xl font-bold text-ink">{ar ? 'متاح الآن' : 'Available now'}</div>}
+              {soon ? <div className="text-2xl font-bold text-ink">{ar ? 'قريبًا' : 'Coming soon'}</div> : priceVisible(c) ? <PriceTag c={c} egp={t.egp} size="lg" locale={locale} /> : <div className="text-2xl font-bold text-ink">{ar ? 'متاح الآن' : 'Available now'}</div>}
               <dl className="mt-5 space-y-2 text-sm">
                 <div className="flex justify-between gap-4"><dt className="text-ink-mute">{t.access}</dt><dd className="font-semibold text-ink">{c.access_days ? `${c.access_days} ${t.days}` : t.lifetime}</dd></div>
                 <div className="flex justify-between gap-4"><dt className="text-ink-mute">{t.level}</dt><dd className="font-semibold text-ink">{levelLabel}</dd></div>
@@ -191,7 +192,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
           <div className="mx-auto flex max-w-xl items-center gap-3">
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm font-bold text-ink">{L(c, 'title', locale)}</div>
-              <div className="text-xs text-ink-mute">{soon ? (ar ? 'قريبًا' : 'Coming soon') : (ar ? 'متاح الآن' : 'Available now')}</div>
+              <div className="text-xs text-ink-mute">{soon ? (ar ? 'قريبًا' : 'Coming soon') : priceVisible(c) ? <PriceTag c={c} egp={t.egp} size="sm" locale={locale} /> : (ar ? 'متاح الآن' : 'Available now')}</div>
             </div>
             {soon ? (
               <a href="#enroll" className="btn-ghost btn-sm shrink-0">{ar ? 'بلّغني لما ينزل' : 'Notify me'}</a>

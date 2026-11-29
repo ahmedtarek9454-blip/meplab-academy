@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { normalizeMachineCode } from '@/lib/license';
 import { notifyAdminNewOrder } from '@/lib/email';
+import { priceOf } from '@/lib/pricing';
 
 const MAX = 5 * 1024 * 1024;
 const OK_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'application/pdf'];
@@ -22,9 +23,10 @@ export async function submitOrder(formData: FormData) {
   if (!['instapay', 'vodafone_cash'].includes(method) || machine.length < 6 || !senderRef) bad();
   if (!file || file.size === 0 || file.size > MAX || !OK_TYPES.includes(file.type)) bad();
 
-  const { data: course } = await supabase.from('courses').select('id, price_egp, title_ar, status').eq('slug', slug).eq('published', true).maybeSingle();
+  const { data: course } = await supabase.from('courses').select('id, slug, price_egp, title_ar, status').eq('slug', slug).eq('published', true).maybeSingle();
   if (!course) redirect('/courses');
   if (course.status === 'soon') redirect(`/courses/${slug}`);
+  const amount = priceOf(course).final;
 
   // prevent duplicate open orders
   const { data: dup } = await supabase.from('orders').select('id').eq('user_id', user.id).eq('course_id', course.id)
@@ -40,7 +42,7 @@ export async function submitOrder(formData: FormData) {
     user_id: user.id,
     course_id: course.id,
     method,
-    amount: course.price_egp,
+    amount,
     sender_ref: senderRef,
     receipt_path: path,
     machine_code: machine
@@ -49,7 +51,7 @@ export async function submitOrder(formData: FormData) {
 
   // email the admin (optional — skipped if RESEND_API_KEY is not set)
   const { data: prof } = await supabase.from('profiles').select('full_name, phone').eq('id', user.id).maybeSingle();
-  await notifyAdminNewOrder({ student: prof?.full_name || user.email || '', email: user.email || '', phone: prof?.phone, course: course.title_ar, amount: course.price_egp, method });
+  await notifyAdminNewOrder({ student: prof?.full_name || user.email || '', email: user.email || '', phone: prof?.phone, course: course.title_ar, amount, method });
 
   redirect('/dashboard?sent=1');
 }

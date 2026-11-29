@@ -42,13 +42,14 @@ export function notifyAdminNewOrder(o: { student: string; email: string; phone?:
 ${btn(`${site()}/admin`, 'راجع الطلب')}`));
 }
 
-export function notifyStudentApproved(o: { to: string; name?: string; course: string; code: string; expires?: string | null }) {
-  return sendEmail(o.to, `تم تفعيل اشتراكك في ${o.course} 🎉`, layout(`أهلًا ${esc(o.name || '')}، اشتراكك اتفعّل 🎉`, `
-<p>تم قبول اشتراكك في <b>${esc(o.course)}</b>. ده كود التفعيل بتاعك:</p>
-<p style="font-family:Consolas,monospace;font-size:20px;font-weight:800;background:#eff6ff;color:#0B1B3A;padding:14px;border-radius:10px;text-align:center" dir="ltr">${esc(o.code)}</p>
-<p>افتح <b>MEP LAB Player</b> ← Activate ← الصق الكود.${o.expires ? `<br>الاشتراك ساري لحد <b dir="ltr" style="unicode-bidi:isolate">${esc(o.expires)}</b>.` : ''}</p>
+export function notifyStudentApproved(o: { to: string; name?: string; course: string; expires?: string | null }) {
+  const wa = WHATSAPP;
+  return sendEmail(o.to, `اتقبل اشتراكك في ${o.course}`, layout(`أهلًا ${esc(o.name || '')}، اشتراكك اتقبل`, `
+<p>راجعنا التحويل واتقبل اشتراكك في <b>${esc(o.course)}</b>.</p>
+<p>ملف التفعيل (.vlic) هيوصلك على واتساب على رقمك اللي في حسابك، ومعاه لينك فيديوهات الكورس. افتح <b>MEP LAB Player</b> وحمّل الملف ده من «الإعدادات والترخيص».${o.expires ? `<br>الاشتراك ساري لحد <b dir="ltr" style="unicode-bidi:isolate">${esc(o.expires)}</b>.` : ''}</p>
 ${btn(`${site()}/dashboard`, 'افتح حسابك')}
-<p style="color:#64748b;font-size:13px" dir="ltr">Your enrollment is active. Paste the code above into MEP LAB Player → Activate.</p>`));
+${wa ? `<p style="color:#64748b;font-size:13px">لو الملف موصلكش خلال يوم كلّمنا: <a href="https://wa.me/${wa}">واتساب</a></p>` : ''}
+<p style="color:#64748b;font-size:13px" dir="ltr">Your enrollment is approved. Your activation file and the course videos link will be sent to you on WhatsApp.</p>`));
 }
 
 export function notifyStudentRejected(o: { to: string; name?: string; course: string; note?: string | null }) {

@@ -46,6 +46,13 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 {new Date(o.created_at).toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-GB')} · {t.for_device}: <span className="font-mono">{o.machine_code}</span>
               </div>
 
+              {o.status === 'approved' && !o.activation_code && (
+                <div className="mt-4 rounded-sheet bg-blue-50 p-4 text-sm leading-7 text-ink-soft">
+                  <p className="font-semibold text-ink">{locale === 'ar' ? 'اشتراكك اتقبل.' : 'Your enrollment is approved.'}</p>
+                  <p>{locale === 'ar' ? 'ملف التفعيل (.vlic) ولينك الفيديوهات هيوصلوك على واتساب. افتح MEP LAB Player وحمّل الملف من «الإعدادات والترخيص».' : 'Your activation file (.vlic) and the videos link will be sent on WhatsApp. Open MEP LAB Player and load the file from Settings & License.'}</p>
+                  {wa && <a href={`https://wa.me/${wa}?text=${encodeURIComponent((locale === 'ar' ? 'السلام عليكم، اشتراكي في ' : 'Hi, my enrollment in ') + L(o.courses, 'title', locale) + (locale === 'ar' ? ' اتقبل، وكود جهازي: ' : ' was approved, my device code: ') + o.machine_code)}`} target="_blank" rel="noopener" className="btn-blue btn-sm mt-3">{locale === 'ar' ? 'كلّمنا على واتساب' : 'Message us on WhatsApp'}</a>}
+                </div>
+              )}
               {o.status === 'approved' && o.activation_code && (
                 <div className="mt-4 rounded-sheet bg-blue-50 p-4">
                   <div className="text-sm font-semibold text-ink-soft">{t.activation_code}</div>

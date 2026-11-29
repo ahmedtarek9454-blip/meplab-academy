@@ -3,7 +3,8 @@ import { L, type Locale } from '@/lib/i18n';
 import { artKey, COURSE_COLOR, COURSE_GLOW, COURSE_DEEP } from '@/lib/ui/courseArt';
 import CourseArt from './CourseArt';
 import NotifyMe from './NotifyMe';
-import { SHOW_PRICES } from '@/lib/features';
+import { priceVisible } from '@/lib/pricing';
+import PriceTag from './PriceTag';
 
 export { COURSE_DEEP };
 
@@ -35,7 +36,7 @@ export default function CourseCard({ c, locale, t, size = 'lg' }: { c: any; loca
               {c.preview_url ? <span>{ar ? 'فيديو تعريفي مجاني' : 'Free intro video'}</span> : null}
             </div>
             <div className="mt-5 flex items-center justify-between gap-3">
-              {SHOW_PRICES ? <span className="font-display text-[1.75rem] font-bold leading-none">{Number(c.price_egp).toLocaleString('en-US')} <span className="font-sans text-base font-medium text-ink-mute">{t.egp}</span></span> : <span />}
+              {priceVisible(c) ? <PriceTag c={c} egp={t.egp} size="md" locale={locale} /> : <span />}
               <Link href={href} className="btn-ghost btn-sm">{ar ? 'تفاصيل الكورس' : 'Course details'}</Link>
             </div>
           </>

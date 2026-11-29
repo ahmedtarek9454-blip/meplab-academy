@@ -2,7 +2,6 @@
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth';
-import { generateActivationCode } from '@/lib/license';
 import { notifyStudentApproved, notifyStudentRejected, notifyWaitlistLaunch } from '@/lib/email';
 
 export async function approveOrder(formData: FormData) {
@@ -13,15 +12,14 @@ export async function approveOrder(formData: FormData) {
 
   const days = o.courses?.access_days;
   const expiresAt = days ? new Date(Date.now() + days * 86400000).toISOString().slice(0, 10) : null;
-  const code = generateActivationCode({ machineCode: o.machine_code, courseId: o.courses?.product_key || o.course_id, expiresAt });
-
+  // The site's generated code does not activate MEP LAB Player (lib/license.ts is still the placeholder format).
+  // Hamada issues the real licence file (.vlic) from Player Publisher and sends it on WhatsApp.
   await supabase.from('orders').update({
     status: 'approved',
-    activation_code: code,
     expires_at: expiresAt,
     reviewed_at: new Date().toISOString()
   }).eq('id', id);
-  await notifyStudentApproved({ to: o.profiles?.email, name: o.profiles?.full_name, course: o.courses?.title_ar, code, expires: expiresAt });
+  await notifyStudentApproved({ to: o.profiles?.email, name: o.profiles?.full_name, course: o.courses?.title_ar, expires: expiresAt });
   revalidatePath('/admin');
 }
 
@@ -83,11 +81,11 @@ export async function approveDevice(formData: FormData) {
   const { data: r } = await supabase.from('device_requests').select('*, orders(id, course_id, expires_at, device_changes, courses(title_ar, product_key)), profiles(email, full_name)').eq('id', id).maybeSingle();
   if (!r || r.status !== 'pending') return;
   const o: any = r.orders;
-  const code = generateActivationCode({ machineCode: r.new_machine, courseId: o?.courses?.product_key || o?.course_id, expiresAt: o?.expires_at ?? null });
-  await supabase.from('orders').update({ machine_code: r.new_machine, activation_code: code, device_changes: (o?.device_changes || 0) + 1 }).eq('id', r.order_id);
+  // new device → Hamada sends a new .vlic on WhatsApp (see approveOrder)
+  await supabase.from('orders').update({ machine_code: r.new_machine, activation_code: null, device_changes: (o?.device_changes || 0) + 1 }).eq('id', r.order_id);
   await supabase.from('device_requests').update({ status: 'approved', reviewed_at: new Date().toISOString() }).eq('id', id);
   const p: any = r.profiles;
-  await notifyStudentApproved({ to: p?.email, name: p?.full_name, course: o?.courses?.title_ar, code, expires: o?.expires_at });
+  await notifyStudentApproved({ to: p?.email, name: p?.full_name, course: o?.courses?.title_ar, expires: o?.expires_at });
   revalidatePath('/admin');
 }
 

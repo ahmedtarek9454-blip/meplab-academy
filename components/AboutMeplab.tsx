@@ -1,4 +1,5 @@
-import { SHOW_PRICES } from '@/lib/features';
+import { priceVisible } from '@/lib/pricing';
+import PriceTag from './PriceTag';
 import { SUPABASE_READY } from '@/lib/supabase/env';
 import { Mark } from './Logo';
 
@@ -83,7 +84,7 @@ export default function AboutMeplab({ locale, courses, playerUrl, playerVersion,
                   <div className="mt-3 flex items-center justify-between text-sm">
                     {c.status === 'soon'
                       ? <span className="rounded-[3px] border border-line px-2 py-0.5 font-bold text-ink-soft">{locale === 'ar' ? 'قريبًا' : 'Coming soon'}</span>
-                      : SHOW_PRICES ? <span className="font-display text-xl font-bold">{c.price_egp} <span className="font-sans text-xs font-bold opacity-80">{t.egp}</span></span> : <span className="rounded-[3px] border border-line px-2 py-0.5 font-bold text-ink-soft">{locale === 'ar' ? 'متاح الآن' : 'Available now'}</span>}
+                      : priceVisible(c) ? <PriceTag c={c} egp={t.egp} size="sm" locale={locale} /> : <span className="rounded-[3px] border border-line px-2 py-0.5 font-bold text-ink-soft">{locale === 'ar' ? 'متاح الآن' : 'Available now'}</span>}
                     <span className="font-bold">{t.view}</span>
                   </div>
                 </a>
