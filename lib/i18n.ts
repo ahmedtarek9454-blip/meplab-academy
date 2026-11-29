@@ -230,11 +230,11 @@ const ar = {
   cta_sub: 'دبلومة Revit Mechanical وتصميم أنظمة التكييف. والحريق والصحي والكهربا جايين قريب.',
   // ---- course details / recorded ----
   recorded_badge: 'كورس مسجّل',
-  recorded_note: 'الكورس مسجّل بالكامل (مش لايف): بتتفرج في أي وقت يناسبك على MEP LAB Player، وتسلّم التاسكات على الموقع وبنراجعها لك.',
+  recorded_note: 'الكورس مسجّل بالكامل (مش لايف): بتتفرج في أي وقت يناسبك على MEP LAB Player، ومع كل موديول تاسك بتسلّمه وبنراجعه لك.',
   level: 'المستوى', level_beginner: 'مبتدئ — من الصفر', level_intermediate: 'متوسط', level_advanced: 'متقدم',
   video_hours: 'ساعة فيديو', software_label: 'البرامج المستخدمة',
   outcomes_title: 'هتقدر بعد الكورس', audience_title: 'الكورس لمين؟',
-  tasks_title: 'التاسكات', tasks_note: 'مع كل جزء تاسك بتسلّمه على الموقع (ملف أو أسئلة اختيارية) وبيتصحّح لك.',
+  tasks_title: 'التاسكات', tasks_note: 'مع كل موديول تاسك بتسلّمه، وبصحّحه بنفسي وبتاخد درجة وملاحظات.',
   members_only: 'للأعضاء بس — سجّل بإيميلك في دقيقة',
   login_to_view: 'سجّل الدخول علشان تشوف التفاصيل',
   // ---- about ----
@@ -497,11 +497,11 @@ const en: Dict = {
   cta_sub: 'The Revit Mechanical Diploma and HVAC Systems Design. Fire, plumbing and electrical are coming soon.',
   // ---- course details / recorded ----
   recorded_badge: 'Recorded course',
-  recorded_note: 'Fully recorded (not live): watch whenever suits you on MEP LAB Player, and submit assignments on the site for review.',
+  recorded_note: 'Fully recorded (not live): watch whenever suits you on MEP LAB Player, and each module has an assignment we review.',
   level: 'Level', level_beginner: 'Beginner — from scratch', level_intermediate: 'Intermediate', level_advanced: 'Advanced',
   video_hours: 'hours of video', software_label: 'Software used',
   outcomes_title: 'After this course you will', audience_title: 'Who is it for?',
-  tasks_title: 'Assignments', tasks_note: 'Each module has an assignment you submit on the site (a file or multiple-choice questions) and get graded.',
+  tasks_title: 'Assignments', tasks_note: 'Each module has an assignment you submit and get graded with a score and feedback.',
   members_only: 'Members only — sign up with your email in a minute',
   login_to_view: 'Log in to see the details',
   // ---- about ----
