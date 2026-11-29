@@ -18,6 +18,15 @@ import PriceTag from '@/components/PriceTag';
 
 const lines = (s: string) => (s || '').split('\n').map((x) => x.trim()).filter(Boolean);
 
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const c: any = await getCourseBySlug(slug).catch(() => null);
+  if (!c) return {};
+  const title = `${c.title_ar} | MEP LAB`;
+  const description = String(c.desc_ar || '').split('\n')[0].slice(0, 160);
+  return { title, description, openGraph: { title, description, url: `https://meplab.net/courses/${slug}` } };
+}
+
 export default async function CoursePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const { t, locale } = await getT();

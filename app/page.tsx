@@ -51,7 +51,7 @@ export default async function Home() {
         <h2 className="h-section">{ar ? 'إزاي بتتعلّم' : 'How you learn'}</h2>
         <ol className="mt-8 grid border-t-[1.5px] border-ink md:grid-cols-3">
           {(ar
-            ? [['اتفرّج على الدرس', 'شرح على مشروع حقيقي، خطوة بخطوة على Revit والبرامج.'], ['سلّم التاسك', 'تطبّق نفس الجزء على الموديل بتاعك وترفعه على الموقع.'], ['يرجعلك متصحّح', 'تعليقات بالأحمر على شغلك زي مراجعة الكونسلتنت، لحد ما يبقى جاهز.']]
+            ? [['اتفرّج على الدرس', 'شرح على مشروع حقيقي، خطوة بخطوة على Revit والبرامج.'], ['سلّم التاسك', 'تطبّق نفس الجزء على الموديل بتاعك وتسلّمه.'], ['يرجعلك متصحّح', 'تعليقات بالأحمر على شغلك زي مراجعة الكونسلتنت، لحد ما يبقى جاهز.']]
             : [['Watch the lesson', 'A real project, step by step in Revit and the design tools.'], ['Hand in the task', 'Apply the same part to your own model and upload it.'], ['Get it back marked up', 'Red comments on your work, like a consultant review, until it is right.']]
           ).map(([h, d], i) => (
             <li key={h} className="border-b border-line py-6 md:border-b-0 md:border-e md:px-6 md:first:ps-0 md:last:border-e-0">
