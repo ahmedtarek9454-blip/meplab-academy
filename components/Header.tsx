@@ -11,24 +11,29 @@ export default async function Header() {
   const { t, locale } = await getT();
   const { user, isAdmin } = await getSession();
 
-  const links: { href: string; label: string; cls?: string }[] = [
-    { href: '/courses', label: t.nav_courses },
-    { href: '/cv-check', label: t.nav_cv },
-    { href: '/cv-builder', label: locale === 'ar' ? 'اعمل CV' : 'Build a CV' },
-    { href: '/products', label: locale === 'ar' ? 'منتجاتنا' : 'Products' },
-    ...(MONTHLY_PROJECT_LIVE ? [{ href: '/monthly-project', label: locale === 'ar' ? 'المشروع الشهري' : 'Monthly project' }] : []),
+  const ar = locale === 'ar';
+  type Sub = { href: string; label: string; sub: string; ltr?: boolean };
+  type Item = { href: string; label: string; cls?: string; items?: Sub[] };
+  /** Top menu (Hamada, 30 Nov 2026): Courses (+ the Player), CV, Products. A group opens on hover on desktop; on mobile its label opens its main page. */
+  const links: Item[] = [
+    { href: '/courses', label: t.nav_courses, items: [
+      { href: '/courses', label: ar ? 'كل الكورسات' : 'All courses', sub: ar ? 'الدبلومة والكورسات الجاية' : 'The diploma and upcoming courses' },
+      ...(SUPABASE_READY ? [{ href: '/download', label: 'MEP LAB Player', ltr: true, sub: ar ? 'برنامج مشاهدة فيديوهات الكورس للمشتركين' : 'The course video player for students' }] : [])
+    ] },
+    { href: '/cv-check', label: ar ? 'الـ CV' : 'CV', items: [
+      { href: '/cv-check', label: t.nav_cv, sub: ar ? 'درجة ATS، وأقرب وظيفة، ومقارنة بإعلان شغل' : 'ATS score, closest job, match with a job post' },
+      { href: '/cv-builder', label: ar ? 'اعمل CV' : 'Build a CV', sub: ar ? 'اعمل CV من الصفر بصوتك' : 'Build a CV from scratch by voice' }
+    ] },
+    { href: '/products', label: ar ? 'منتجاتنا' : 'Products', items: [
+      { href: '/at-tools', label: 'AT Tools', ltr: true, sub: ar ? 'إضافة Revit للـ MEP والـ BIM' : 'Revit add-in for MEP and BIM' },
+      { href: '/products#add-ins', label: 'Add-ins', ltr: true, sub: ar ? 'كل إضافات Revit بتاعتنا' : 'All our Revit add-ins' },
+      { href: '/general-notes', label: 'General Notes', ltr: true, sub: ar ? 'نوتس اللوحات Word و PDF و DXF' : 'Drawing notes as Word, PDF, DXF' }
+    ] },
+    ...(MONTHLY_PROJECT_LIVE ? [{ href: '/monthly-project', label: ar ? 'المشروع الشهري' : 'Monthly project' }] : []),
     ...(JOBS_ENABLED ? [{ href: '/jobs', label: t.nav_jobs }] : []),
-    ...(SUPABASE_READY ? [{ href: '/download', label: t.nav_download }] : []),
     { href: '/#about', label: t.about_tag },
     ...(user ? [{ href: '/profile', label: t.nav_profile }] : []),
     ...(isAdmin ? [{ href: '/admin', label: t.nav_admin, cls: 'text-brand-amber' }] : [])
-  ];
-
-  /** "منتجاتنا" (Hamada, 30 Nov 2026): add-ins and engineering tools; a hover menu on desktop, the products page on mobile */
-  const products = [
-    { href: '/at-tools', label: 'AT Tools', sub: locale === 'ar' ? 'إضافة Revit للـ MEP والـ BIM' : 'Revit add-in for MEP and BIM' },
-    { href: '/products#add-ins', label: 'Add-ins', sub: locale === 'ar' ? 'كل إضافات Revit بتاعتنا' : 'All our Revit add-ins' },
-    { href: '/general-notes', label: 'General Notes', sub: locale === 'ar' ? 'نوتس اللوحات Word و PDF و DXF' : 'Drawing notes as Word, PDF, DXF' }
   ];
 
   return (
@@ -37,17 +42,17 @@ export default async function Header() {
         <Link href="/" aria-label="MEP LAB"><Logo /></Link>
 
         <nav className="hidden flex-1 items-center gap-1 text-[15px] font-medium text-ink-soft lg:flex">
-          {links.map((l) => l.href === '/products' ? (
+          {links.map((l) => l.items ? (
             <div key={l.href} className="group relative">
               <Link href={l.href} className="flex items-center gap-1 rounded-[3px] px-3 py-2 transition-colors hover:bg-paper hover:text-ink" aria-haspopup="true">
                 {l.label}<svg viewBox="0 0 10 6" className="h-2 w-2.5" aria-hidden><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
               </Link>
               <div className="invisible absolute start-0 top-full z-40 pt-1 opacity-0 transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
-                <ul className="w-64 rounded-[3px] border-[1.5px] border-ink bg-white py-1 shadow-[3px_3px_0_0_#1D2329]">
-                  {products.map((p) => (
-                    <li key={p.href}>
+                <ul className="w-72 rounded-[3px] border-[1.5px] border-ink bg-white py-1 shadow-[3px_3px_0_0_#1D2329]">
+                  {l.items.map((p) => (
+                    <li key={p.href + p.label}>
                       <Link href={p.href} className="block px-4 py-2.5 hover:bg-paper">
-                        <span className="block font-bold text-ink" dir="ltr" style={{ textAlign: locale === 'ar' ? 'right' : 'left' }}>{p.label}</span>
+                        <span className="block font-bold text-ink" dir={p.ltr ? 'ltr' : undefined} style={p.ltr ? { textAlign: ar ? 'right' : 'left' } : undefined}>{p.label}</span>
                         <span className="block text-xs text-ink-mute">{p.sub}</span>
                       </Link>
                     </li>

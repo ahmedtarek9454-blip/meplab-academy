@@ -6,7 +6,7 @@ const ar = {
   brand_tag: 'تعلّم HVAC و MEP بشكل عملي',
   nav_home: 'الرئيسية',
   nav_courses: 'الكورسات',
-  nav_download: 'البرنامج',
+  nav_download: 'MEP LAB Player',
   nav_cv: 'فحص الـ CV',
   nav_tools: 'أدوات مجانية',
   svc_courses: 'كورسات عملية في التكييف والحريق و Revit MEP.',
