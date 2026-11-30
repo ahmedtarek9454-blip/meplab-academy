@@ -7,6 +7,8 @@ import { SALES_OPEN as SHOW_PRICES } from '@/lib/features';
 import CourseCard from '@/components/CourseCard';
 import { Mark } from '@/components/Logo';
 import { RedlinePlan, RedlineCv } from '@/components/Redline';
+import { buildNotes } from '@/lib/notes/generalNotes';
+import { MONTHLY_PROJECT_LIVE, MONTHLY_OPEN, MONTHLY_PRICE_EGP, TRACKS, LEVELS, GROUPS } from '@/lib/data/monthlyProject';
 
 export default async function Home() {
   const { t, locale } = await getT();
@@ -18,6 +20,7 @@ export default async function Home() {
 
   const steps = [t.how1, t.how2, t.how3, t.how4];
   // enrollment & payment content stays hidden until sales open (NEXT_PUBLIC_SHOW_PRICES=1)
+  const notes = buildNotes('fire', 'office', 'sbc', 'internal').sections[0].items.slice(0, 3);
   const faqs = [...(SHOW_PRICES ? [[t.q1, t.a1]] : []), [t.q2, t.a2], [t.q3, t.a3], [t.q4, t.a4]];
 
   return (
@@ -110,6 +113,72 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      {/* ============ FREE TOOLS FOR THE TECHNICAL OFFICE ============ */}
+      <section className="container-x pt-16 md:pt-20">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 className="h-section">{ar ? 'أدوات مجانية للمكتب الفني' : 'Free tools for the technical office'}</h2>
+            <p className="mt-3 max-w-[42rem] text-lg leading-8 text-ink-soft">{ar ? 'حاجات بتاخد وقت كل يوم في الشغل، عملناها مرة واحدة ومتاحة لأي مهندس بحساب مجاني' : 'Things that eat time every working day, built once and open to any engineer with a free account'}</p>
+          </div>
+          <Link href="/products" className="text-[15px] font-bold text-brand-blue underline underline-offset-4">{ar ? 'كل المنتجات' : 'All products'}</Link>
+        </div>
+        <div className="mt-8 grid gap-5 lg:grid-cols-[1.25fr,.75fr]">
+          <Link href="/general-notes" className="group block rounded-[3px] border-[1.5px] border-ink bg-white transition-colors hover:bg-paper">
+            <div className="p-6 md:p-8">
+              <h3 className="text-2xl font-bold" dir="ltr" style={{ textAlign: ar ? 'right' : 'left' }}>General Notes</h3>
+              <p className="mt-2 max-w-xl text-lg leading-8 text-ink-soft">{ar ? 'اختار السيستم ونوع المشروع والكود، ونزّل النوتس بتاعة اللوحة مترقمة: Word أو PDF أو DXF للأوتوكاد' : 'Pick the system, the project type and the code, and download the drawing\'s numbered notes as Word, PDF or DXF for AutoCAD'}</p>
+            </div>
+            <div className="border-t border-line px-6 py-5 md:px-8" dir="ltr">
+              <p className="text-left text-sm font-bold text-ink">FIRE FIGHTING — GENERAL NOTES</p>
+              <ol className="mt-2 space-y-1.5 text-left text-sm leading-6 text-ink-soft">
+                {notes.map((x, i) => <li key={i} className="grid grid-cols-[1.5rem,1fr] gap-2"><span className="text-ink-mute">{i + 1}.</span><span className="line-clamp-2">{x}</span></li>)}
+              </ol>
+            </div>
+          </Link>
+          <Link href="/at-tools" className="group block overflow-hidden rounded-[3px] border-[1.5px] border-ink bg-white transition-colors hover:bg-paper">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/at-tools/poster.jpg" alt={ar ? 'AT Tools جوه Revit' : 'AT Tools inside Revit'} loading="lazy" className="aspect-video w-full border-b border-line object-cover" />
+            <div className="p-6">
+              <h3 className="text-2xl font-bold" dir="ltr" style={{ textAlign: ar ? 'right' : 'left' }}>AT Tools for Revit</h3>
+              <p className="mt-2 leading-7 text-ink-soft">{ar ? 'إضافة Revit لشغل الـ MEP: فلاتر الأنظمة، فحص التوصيلات، الحصر، الـ Sleeves، الميول والتاجات' : 'A Revit add-in for MEP work: system filters, connection checks, quantities, sleeves, slopes and tags'}</p>
+              <p className="mt-3 text-sm text-ink-mute" dir="ltr" style={{ textAlign: ar ? 'right' : 'left' }}>Revit 2024–2027</p>
+            </div>
+          </Link>
+        </div>
+      </section>
+
+      {/* ============ MONTHLY PROJECT ============ */}
+      {MONTHLY_PROJECT_LIVE && (
+        <section className="container-x pt-16 md:pt-20">
+          <div className="grid items-start gap-10 lg:grid-cols-[1fr,1.1fr]">
+            <div>
+              <h2 className="h-section">
+                {ar ? 'المشروع الشهري' : 'The monthly project'}
+                {!MONTHLY_OPEN && <span className="ms-3 align-middle font-sans text-base font-bold text-ink-mute">{ar ? 'قريبًا' : 'Coming soon'}</span>}
+              </h2>
+              <p className="mt-4 max-w-xl text-lg leading-8 text-ink-soft">{ar ? 'كل شهر مشروع زي اللي بيوصل المكتب الفني. تختار المسار والمستوى، تشتغل عليه، وتسلّمه، ويرجعلك بدرجة من 100 وملاحظات مكتوبة على كل بند' : 'Each month, a project like the ones a technical office gets. Pick the track and level, work on it, hand it in, and get it back with a score out of 100 and written notes on every item'}</p>
+              <p className="mt-3 text-ink-soft">{ar ? `أول مشروع ببلاش، وبعده ${MONTHLY_PRICE_EGP} جنيه في الشهر` : `The first project is free, then ${MONTHLY_PRICE_EGP} EGP a month`}</p>
+              <Link href="/monthly-project" className="btn-ghost mt-7 px-6 py-3.5 text-base">{MONTHLY_OPEN ? (ar ? 'اختار مسارك' : 'Pick your track') : (ar ? 'شوف المسارات وبلّغني' : 'See the tracks and get notified')}</Link>
+            </div>
+            <div className="rounded-[3px] border-[1.5px] border-ink bg-white">
+              <div className="grid grid-cols-[2.5rem,1fr] gap-3 border-b-[1.5px] border-ink px-5 py-3 text-sm font-bold text-ink-mute sm:grid-cols-[2.5rem,11rem,1fr]">
+                <span>{ar ? 'رقم' : 'No.'}</span><span>{ar ? 'المسار' : 'Track'}</span><span className="hidden sm:block">{ar ? 'المشروع' : 'Project'}</span>
+              </div>
+              <ol className="divide-y divide-line">
+                {GROUPS.flatMap((g) => TRACKS.filter((x) => x.group === g.id)).map((x, i) => (
+                  <li key={x.id} className="grid grid-cols-[2.5rem,1fr] gap-3 px-5 py-3 sm:grid-cols-[2.5rem,11rem,1fr]">
+                    <span className="text-ink-mute" dir="ltr" style={{ fontVariantNumeric: 'tabular-nums' }}>{String(i + 1).padStart(2, '0')}</span>
+                    <span className="font-bold text-ink">{(ar ? x.name.ar : x.name.en).replace(/ \(.*\)/, '')}</span>
+                    <span className="col-start-2 text-ink-soft sm:col-start-3">{ar ? x.title.ar : x.title.en}</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="border-t-[1.5px] border-ink px-5 py-3 text-sm text-ink-soft" dir="ltr" style={{ textAlign: ar ? 'right' : 'left' }}>{LEVELS.map((l) => l.name).join('  ·  ')}</p>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ============ HOW TO SUBSCRIBE (hidden until sales open) ============ */}
       {SHOW_PRICES && <section id="how" className="container-x scroll-mt-24 pt-16 md:pt-20">

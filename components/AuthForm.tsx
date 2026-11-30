@@ -3,8 +3,6 @@ import { getT } from '@/lib/i18n';
 import { signIn, signUp, signInWithGoogle } from '@/app/login/actions';
 import TrackView from './TrackView';
 import Logo from './Logo';
-import { DEPARTMENTS, UNIVERSITIES, GRAD_YEARS, COUNTRIES } from '@/lib/education';
-import PrevCourseFields from './PrevCourseFields';
 
 export default async function AuthForm({ mode, sp }: { mode: 'login' | 'signup'; sp: Record<string, string | undefined> }) {
   const { t } = await getT();
@@ -12,12 +10,9 @@ export default async function AuthForm({ mode, sp }: { mode: 'login' | 'signup';
   const isLogin = mode === 'login';
   const q = `?next=${encodeURIComponent(next)}`;
   const ERR: Record<string, string> = {
-    phone: 'اكتب رقم واتساب صحيح بكود الدولة، زي +20 100 123 4567.',
     name: 'اكتب اسمك بالكامل.',
     exists: 'الإيميل ده عامل حساب قبل كده. ادخل بيه من "عندك حساب؟".',
-    weak: 'الباسورد لازم 8 حروف أو أرقام على الأقل.',
-    edu: 'اختار القسم والبلد، واكتب الجامعة وسنة التخرج.',
-    prev: 'اختار الكورس اللي حضرته معانا من القايمة.'
+    weak: 'الباسورد لازم 8 حروف أو أرقام على الأقل.'
   };
   const google = process.env.NEXT_PUBLIC_GOOGLE_AUTH === '1';
 
@@ -27,7 +22,8 @@ export default async function AuthForm({ mode, sp }: { mode: 'login' | 'signup';
         <div className="mb-6 flex justify-center"><Logo /></div>
         <h1 className="mb-6 text-center text-2xl font-extrabold text-ink">{isLogin ? t.login_title : t.signup_title}</h1>
 
-        {sp.gate && <p className="mb-4 rounded-sheet border border-ink p-3 text-sm leading-6 text-ink">{isLogin ? 'الخدمة دي للأعضاء. ادخل بحسابك، أو اعمل حساب مجاني في دقيقة.' : 'كل خدمات الموقع محتاجة حساب. التسجيل مجاني وبياخد دقيقة.'}</p>}
+        {sp.gate && isLogin && <p className="mb-4 text-center text-sm leading-6 text-ink-soft">الخدمة دي للأعضاء. ادخل بحسابك، أو اعمل حساب مجاني في دقيقة</p>}
+        {!isLogin && <p className="-mt-3 mb-5 text-center text-sm leading-6 text-ink-soft">خطوة 1 من 2 · الاسم والإيميل والباسورد، وبعدها بياناتك مرة واحدة</p>}
         {sp.check && <TrackView type="signup" adOnly />}
         {sp.check && <p className="mb-4 rounded-sheet bg-green-50 p-3 text-sm text-green-800">{t.check_email}</p>}
         {sp.notice && <p className="mb-4 rounded-sheet border border-ink p-3 text-sm font-semibold text-ink">{sp.notice}</p>}
@@ -36,24 +32,11 @@ export default async function AuthForm({ mode, sp }: { mode: 'login' | 'signup';
 
         <form action={isLogin ? signIn : signUp} className="space-y-4">
           <input type="hidden" name="next" value={next} />
-          {!isLogin && (
-            <>
-              <div><label className="label">{t.full_name}</label><input name="full_name" required minLength={3} autoComplete="name" className="input" /></div>
-              <div><label className="label">رقم الواتساب</label><input name="phone" required className="input" dir="ltr" inputMode="tel" autoComplete="tel" placeholder="+20 1xx xxx xxxx" /></div>
-              <div><label className="label">القسم</label>
-                <select name="department" required defaultValue="" className="input"><option value="" disabled>اختار قسمك</option>{DEPARTMENTS.map((d) => <option key={d}>{d}</option>)}</select></div>
-              <div><label className="label">اتخرجت منين (البلد)</label>
-                <select name="country" required defaultValue="مصر" className="input">{COUNTRIES.map((c) => <option key={c}>{c}</option>)}</select></div>
-              <div className="grid grid-cols-[1fr,8rem] gap-3">
-                <div><label className="label">الجامعة</label><input name="university" required list="unis" minLength={3} className="input" placeholder="اكتب اسم جامعتك" /><datalist id="unis">{UNIVERSITIES.map((u) => <option key={u} value={u} />)}</datalist></div>
-                <div><label className="label">سنة التخرج</label><select name="grad_year" required defaultValue="" className="input" dir="ltr"><option value="" disabled>—</option>{GRAD_YEARS.map((y) => <option key={y}>{y}</option>)}</select></div>
-              </div>
-              <PrevCourseFields />
-            </>
-          )}
-          <div><label className="label">{t.email}</label><input name="email" type="email" required className="input" dir="ltr" /></div>
+          {sp.gate && <input type="hidden" name="gate" value="1" />}
+          {!isLogin && <div><label className="label">{t.full_name}</label><input name="full_name" required minLength={3} autoComplete="name" className="input" /></div>}
+          <div><label className="label">{t.email}</label><input name="email" type="email" required autoComplete="email" className="input" dir="ltr" /></div>
           <div><label className="label">{t.password}</label><input name="password" type="password" required minLength={isLogin ? 6 : 8} autoComplete={isLogin ? 'current-password' : 'new-password'} className="input" dir="ltr" /></div>
-          {isLogin && <div className="-mt-2 text-left text-xs"><Link href="/reset" className="text-brand-blue">نسيت الباسورد؟</Link></div>}
+          {isLogin && <div className="-mt-2 text-end text-xs"><Link href="/reset" className="text-brand-blue">نسيت الباسورد؟</Link></div>}
           <button className="btn-red w-full">{isLogin ? t.login_btn : t.signup_btn}</button>
         </form>
 

@@ -50,8 +50,8 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
   return (
     <section className="container-x max-w-5xl py-10">
       {(sp.complete || missingProfile(p, user?.user_metadata)) && !sp.saved && <p className="mb-4 rounded-sheet border border-ink p-4 text-sm font-semibold text-ink">{ar ? 'كمّل بياناتك الأول عشان تستخدم خدمات الموقع: الاسم، ورقم الواتساب، والقسم، والجامعة والبلد، وسنة التخرج. واحفظ تحت في "بياناتي".' : 'Complete your details to use the site: name, WhatsApp, department, university, and graduation year. Then save below.'}</p>}
-      {sp.saved && <p className="mb-4 rounded-sheet bg-green-50 p-3 text-sm font-semibold text-green-800">✓ {ar ? 'اتحفظ' : 'Saved'}</p>}
-      {sp.error && <p className="mb-4 rounded-sheet bg-red-50 p-3 text-sm font-semibold text-red-700">⚠️ {errMsg[sp.error] || sp.error}</p>}
+      {sp.saved && <p className="mb-4 rounded-sheet bg-green-50 p-3 text-sm font-semibold text-green-800">{ar ? 'اتحفظ' : 'Saved'}</p>}
+      {sp.error && <p className="mb-4 rounded-sheet bg-red-50 p-3 text-sm font-semibold text-red-700">{errMsg[sp.error] || sp.error}</p>}
 
       {/* header */}
       <div className="card overflow-hidden">
@@ -91,7 +91,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
                       <div>
                         <Link href={`/courses/${c.slug}`} className="font-bold text-ink hover:text-brand-blue">{L(c, 'title', locale)}</Link>
                         <div className="mt-0.5 flex flex-wrap gap-2 text-xs text-ink-mute">
-                          <span className="badge bg-red-50 text-brand-red">● {t.recorded_badge}</span>
+                          <span className="badge bg-red-50 text-brand-red">{t.recorded_badge}</span>
                           {o.status === 'approved' ? <span className="badge bg-green-100 text-green-800">{t.status_approved}</span> : <span className="badge bg-amber-100 text-amber-800">{t.status_pending}</span>}
                           {o.expires_at && <span dir="ltr">{t.expires}: {o.expires_at}</span>}
                         </div>
@@ -117,7 +117,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
                 {subList.slice(0, 12).map((s: any) => (
                   <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
                     <div className="font-semibold text-ink-soft">{L(s.course_tasks, 'title', locale)} <span className="text-xs text-slate-400">· {fmtD(s.submitted_at)}</span></div>
-                    {s.status === 'graded' ? <span className="badge bg-green-100 text-green-800" dir="ltr">{s.score}/{s.course_tasks?.max_score}</span> : <span className="badge bg-amber-100 text-amber-800">⏳ {t.waiting_grade}</span>}
+                    {s.status === 'graded' ? <span className="badge bg-green-100 text-green-800" dir="ltr">{s.score}/{s.course_tasks?.max_score}</span> : <span className="badge bg-amber-100 text-amber-800">{t.waiting_grade}</span>}
                   </div>
                 ))}
               </div>
@@ -166,7 +166,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
             <h2 className="text-lg font-bold text-ink"> {t.my_cv}</h2>
             {p?.cv_path ? (
               <div className="mt-3 rounded-sheet bg-paper p-4">
-                <div className="truncate font-semibold text-ink-soft" dir="ltr">📎 {p.cv_name}</div>
+                <div className="truncate font-semibold text-ink-soft" dir="ltr">{p.cv_name}</div>
                 {p.cv_updated_at && <div className="mt-1 text-xs text-ink-mute">{t.cv_saved_at}: {fmtD(p.cv_updated_at)}</div>}
                 <div className="mt-3 flex flex-wrap gap-2">
                   {cvUrl && <a href={cvUrl} className="btn-blue btn-sm"> {t.cv_download}</a>}

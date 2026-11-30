@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { getLocale } from '@/lib/i18n';
-import { requireMember } from '@/lib/auth';
+import { getSession } from '@/lib/auth';
 import { WHATSAPP } from '@/lib/whatsapp';
 import { PAY_INSTAPAY, PAY_VODAFONE_CASH } from '@/lib/pricing';
 import { notFound } from 'next/navigation';
@@ -34,7 +34,7 @@ export default async function MonthlyProjectPage({ searchParams }: { searchParam
   if (!MONTHLY_PROJECT_LIVE) notFound();
   const locale = await getLocale();
   const ar = locale === 'ar';
-  const { user } = await requireMember('/monthly-project');
+  const { user } = await getSession();
   const L = (x: { ar: string; en: string }) => (ar ? x.ar : x.en);
   const total = 100;
   const month = monthName(MONTH, ar);
@@ -82,7 +82,7 @@ export default async function MonthlyProjectPage({ searchParams }: { searchParam
       <section className="border-b-[1.5px] border-ink bg-sheet">
         <div className="container-x grid items-end gap-10 pb-14 pt-12 md:pb-16 md:pt-16 lg:grid-cols-[1.35fr,1fr]">
           <div>
-            <div className="eyebrow">{ar ? 'المشروع الشهري' : 'The monthly project'}{!MONTHLY_OPEN && <span className="ms-2 rounded-[3px] bg-brand-blue px-2 py-0.5 text-xs text-white">{ar ? 'قريبًا' : 'Coming soon'}</span>}</div>
+            <div className="eyebrow">{ar ? 'المشروع الشهري' : 'The monthly project'}{!MONTHLY_OPEN && <span className="text-ink-mute"> · {ar ? 'قريبًا' : 'coming soon'}</span>}</div>
             <h1 className="display text-[2.3rem] leading-[1.2] md:text-[3.4rem]">
               {ar ? <>الكورس بيعلّمك البرنامج.<br />المشروع بيعلّمك الشغل.</> : <>A course teaches you the software.<br />A project teaches you the job.</>}
             </h1>
@@ -95,10 +95,6 @@ export default async function MonthlyProjectPage({ searchParams }: { searchParam
               <a href="#tracks" className="btn-red px-6 py-3.5 text-base">{cta}</a>
             </div>
             {!MONTHLY_OPEN && <p className="mt-4 max-w-xl text-sm leading-6 text-ink-soft">{ar ? 'بنجهز ملفات المشاريع دلوقتي. دوس "بلّغني" قدام المسار والمستوى اللي يهمك، وهنبلغك أول ما يفتح.' : 'We are preparing the project files now. Tap "Notify me" next to the track and level you want and we will tell you when it opens.'}</p>}
-            <p className="mt-4 text-sm text-ink-mute">
-              {ar ? 'أول مشروع ببلاش' : 'First project free'} · {ar ? `وبعده ${MONTHLY_PRICE_EGP} جنيه في الشهر` : `then ${MONTHLY_PRICE_EGP} EGP a month`} · {ar ? `مشروع صح بالكامل = خصم ${FULL_MARK_DISCOUNT_PCT}%` : `a fully correct project = ${FULL_MARK_DISCOUNT_PCT}% off`}
-              {!user && <> · <Link href="/signup" className="underline">{ar ? 'محتاج حساب على الموقع' : 'needs a site account'}</Link></>}
-            </p>
           </div>
 
           {/* this month at a glance, as a drawing title block */}
@@ -109,7 +105,8 @@ export default async function MonthlyProjectPage({ searchParams }: { searchParam
                 [ar ? 'المسارات' : 'Tracks', TRACKS.map((t) => L(t.name)).join(ar ? '، ' : ', ')],
                 [ar ? 'المستويات' : 'Levels', LEVELS.map((l) => l.name).join(' · ')],
                 [ar ? 'آخر معاد للتسليم' : 'Due', MONTHLY_OPEN ? dayName(DUE, ar) : (ar ? 'يتحدد مع الافتتاح' : 'Set at launch')],
-                [ar ? 'التصحيح' : 'Graded out of', `${total}`],
+                [ar ? 'التصحيح' : 'Grading', ar ? `درجة من ${total} وملاحظات على كل بند` : `A score out of ${total} and notes on every item`],
+                [ar ? 'الاشتراك' : 'Price', ar ? `أول مشروع ببلاش، وبعده ${MONTHLY_PRICE_EGP} جنيه في الشهر` : `First project free, then ${MONTHLY_PRICE_EGP} EGP a month`],
                 [ar ? `لو جبت ${total}` : `Score ${total}`, ar ? `خصم ${FULL_MARK_DISCOUNT_PCT}% على الشهر الجاي` : `${FULL_MARK_DISCOUNT_PCT}% off next month`]
               ].map(([k, v]) => (
                 <div key={k} className="grid grid-cols-[8.5rem,1fr] gap-3 px-5 py-3">
@@ -125,7 +122,7 @@ export default async function MonthlyProjectPage({ searchParams }: { searchParam
       {/* what you get */}
       <section className="container-x py-14">
         <h2 className="h-section">{ar ? 'هتطلع بإيه كل شهر' : 'What you get each month'}</h2>
-        <div className="mt-8 grid gap-5 md:grid-cols-3">
+        <dl className="mt-8 grid gap-x-8 gap-y-6 md:grid-cols-3">
           {(ar
             ? [
                 ['مشروع حقيقي في مسارك', 'مش تمرين على البرنامج. مشروع بمتطلبات وأكواد ومعاد تسليم في التخصص اللي انت اخترته.'],
@@ -138,12 +135,12 @@ export default async function MonthlyProjectPage({ searchParams }: { searchParam
                 ['Work for your CV', 'Each month ends with a complete, graded project you can show in interviews and in your portfolio.']
               ]
           ).map(([h, d]) => (
-            <div key={h} className="card p-6">
-              <h3 className="text-xl font-bold text-ink">{h}</h3>
-              <p className="mt-2 leading-7 text-ink-soft">{d}</p>
+            <div key={h} className="border-t-[1.5px] border-ink pt-4">
+              <dt className="text-xl font-bold text-ink">{h}</dt>
+              <dd className="mt-2 leading-7 text-ink-soft">{d}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </section>
 
       {/* tracks */}
@@ -262,28 +259,20 @@ export default async function MonthlyProjectPage({ searchParams }: { searchParam
       {/* pricing */}
       <section className="container-x py-14">
         <h2 className="h-section">{ar ? 'الاشتراك' : 'Pricing'}</h2>
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="card border-[1.5px] border-ink p-6">
-            <div className="text-sm font-bold text-brand-blue">{ar ? 'أول مشروع' : 'First project'}</div>
-            <div className="mt-2 text-3xl font-bold text-ink">{ar ? 'ببلاش' : 'Free'}</div>
-            <p className="mt-3 leading-7 text-ink-soft">{ar ? 'لأي حد عنده حساب على الموقع. جرّب وشوف التصحيح بنفسك.' : 'For anyone with a site account. Try it and see the grading yourself.'}</p>
-          </div>
-          <div className="card p-6">
-            <div className="text-sm font-bold text-brand-blue">{ar ? 'بعد كده' : 'After that'}</div>
-            <div className="mt-2 text-3xl font-bold text-ink" dir="ltr" style={{ textAlign: ar ? 'right' : 'left' }}>{MONTHLY_PRICE_EGP} <span className="text-lg font-medium text-ink-soft">{ar ? 'جنيه / شهر' : 'EGP / month'}</span></div>
-            <p className="mt-3 leading-7 text-ink-soft">{ar ? 'تدفع شهر بشهر، وتوقف وقت ما تحب.' : 'Pay month by month and stop whenever you like.'}</p>
-          </div>
-          <div className="card p-6">
-            <div className="text-sm font-bold text-brand-blue">{ar ? 'مشروع صح بالكامل' : 'A fully correct project'}</div>
-            <div className="mt-2 text-3xl font-bold text-ink">{ar ? `خصم ${FULL_MARK_DISCOUNT_PCT}%` : `${FULL_MARK_DISCOUNT_PCT}% off`}</div>
-            <p className="mt-3 leading-7 text-ink-soft">{ar ? `لو جبت ${total} من ${total}، الشهر اللي بعده بنص التمن.` : `Score ${total} out of ${total} and your next month is half price.`}</p>
-          </div>
-          <div className="card p-6">
-            <div className="text-sm font-bold text-brand-blue">{ar ? 'طلبة دبلومة Revit Mechanical' : 'Revit Mechanical diploma students'}</div>
-            <div className="mt-2 text-3xl font-bold text-ink">{ar ? `${freeMonthsAr(STUDENT_FREE_MONTHS)} ببلاش` : `${STUDENT_FREE_MONTHS} months free`}</div>
-            <p className="mt-3 leading-7 text-ink-soft">{ar ? 'مع الدبلومة، عشان تطبّق اللي اتعلمته على مشاريع حقيقية.' : 'Included with the diploma, so you apply what you learned on real projects.'}</p>
-          </div>
-        </div>
+        <dl className="mt-8 max-w-4xl divide-y divide-line rounded-[3px] border-[1.5px] border-ink bg-white">
+          {([
+            [ar ? 'أول مشروع' : 'First project', ar ? 'ببلاش' : 'Free', ar ? 'لأي حد عنده حساب على الموقع. جرّب وشوف التصحيح بنفسك' : 'For anyone with a site account. Try it and see the grading yourself'],
+            [ar ? 'بعد كده' : 'After that', ar ? `${MONTHLY_PRICE_EGP} جنيه في الشهر` : `${MONTHLY_PRICE_EGP} EGP a month`, ar ? 'تدفع شهر بشهر، وتوقف وقت ما تحب' : 'Pay month by month and stop whenever you like'],
+            [ar ? 'مشروع صح بالكامل' : 'A fully correct project', ar ? `خصم ${FULL_MARK_DISCOUNT_PCT}%` : `${FULL_MARK_DISCOUNT_PCT}% off`, ar ? `لو جبت ${total} من ${total}، الشهر اللي بعده بنص التمن` : `Score ${total} out of ${total} and your next month is half price`],
+            [ar ? 'طلبة دبلومة Revit Mechanical' : 'Revit Mechanical diploma students', ar ? `${freeMonthsAr(STUDENT_FREE_MONTHS)} ببلاش` : `${STUDENT_FREE_MONTHS} months free`, ar ? 'مع الدبلومة، عشان تطبّق اللي اتعلمته على مشاريع حقيقية' : 'Included with the diploma, so you apply what you learned on real projects']
+          ] as [string, string, string][]).map(([k, v, d]) => (
+            <div key={k} className="grid gap-x-6 gap-y-1 px-5 py-4 sm:grid-cols-[13rem,11rem,1fr] sm:items-baseline md:px-6">
+              <dt className="text-ink-soft">{k}</dt>
+              <dd className="text-xl font-bold text-ink">{v}</dd>
+              <dd className="leading-7 text-ink-soft">{d}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       {/* how to join + top 3 (once joining is open) */}

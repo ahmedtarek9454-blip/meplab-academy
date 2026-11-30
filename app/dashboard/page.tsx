@@ -25,7 +25,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
   return (
     <section className="container-x max-w-4xl py-12">
-      <h1 className="text-2xl font-extrabold text-ink">{t.welcome}{locale === 'ar' ? '،' : ','} {profile?.full_name || user!.email} 👋</h1>
+      <h1 className="text-2xl font-extrabold text-ink">{t.welcome}{locale === 'ar' ? '،' : ','} {profile?.full_name || user!.email} </h1>
       {sp.sent && <p className="mt-4 rounded-sheet bg-green-50 p-4 text-green-800">{t.order_sent}</p>}
 
       <h2 className="mt-8 mb-4 text-xl font-bold text-ink">{t.my_orders}</h2>
@@ -75,7 +75,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         </div>
       )}
 
-      {orders.some((o: any) => o.status === 'approved') && <p className="mt-6 rounded-sheet bg-slate-100 p-4 text-sm text-ink-soft">💻 {t.dev_hint}</p>}
+      {orders.some((o: any) => o.status === 'approved') && <p className="mt-6 rounded-sheet bg-slate-100 p-4 text-sm text-ink-soft">{t.dev_hint}</p>}
 
       <div className="mt-8 flex flex-wrap gap-3">
         <Link href="/profile" className="btn-ghost"> {t.nav_profile}</Link>

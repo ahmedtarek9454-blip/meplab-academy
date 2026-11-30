@@ -15,7 +15,7 @@ export async function middleware(request: NextRequest) {
   if (!url || !key) {
     // accounts can't work without the database keys: send sign-in and member pages to the CV checker
     const p = request.nextUrl.pathname;
-    if (/^\/(login|signup|dashboard|profile|checkout|admin|download|reset|auth)(\/|$)/.test(p) || MEMBERS_ONLY.some((re) => re.test(p))) {
+    if (/^\/(login|signup|welcome|dashboard|profile|checkout|admin|download|reset|auth)(\/|$)/.test(p) || MEMBERS_ONLY.some((re) => re.test(p))) {
       const to = request.nextUrl.clone(); to.pathname = '/cv-check'; to.search = '';
       return NextResponse.redirect(to);
     }

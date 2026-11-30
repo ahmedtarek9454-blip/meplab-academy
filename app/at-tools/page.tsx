@@ -1,4 +1,3 @@
-import { requireMember } from '@/lib/auth';
 import { WHATSAPP } from '@/lib/whatsapp';
 import { getLocale } from '@/lib/i18n';
 
@@ -9,7 +8,8 @@ export const metadata = {
 };
 
 const VERSION = '1.5.1';
-const SETUP = `/at-tools/AT-Tools-Setup-${VERSION}.exe`;
+/** the download asks for a site account first (app/at-tools/download), then hands over the setup file */
+const SETUP = '/at-tools/download';
 const VIDEO = `/at-tools/at-tools-${VERSION}.mp4`;
 
 type G = { name: string; ar: string; en: string; items: [string, string, string][] };
@@ -51,7 +51,6 @@ const GROUPS: G[] = [
 ];
 
 export default async function AtToolsPage() {
-  await requireMember('/at-tools');
   const locale = await getLocale();
   const ar = locale === 'ar';
   const fb = process.env.NEXT_PUBLIC_MESSENGER_URL || 'https://m.me/MEPLAB.EGY';
@@ -71,10 +70,10 @@ export default async function AtToolsPage() {
                 : 'A Revit add-in with the MEP and BIM tools that eat time every day: system filters, views and sheets, connection checks, Navisworks export, quantities, sleeves, slopes, tags, insulation and supports.'}
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <a href={SETUP} download className="btn-red px-6 py-3.5 text-base">{ar ? `نزّل AT Tools ${VERSION}` : `Download AT Tools ${VERSION}`}</a>
+              <a href={SETUP} className="btn-red px-6 py-3.5 text-base">{ar ? `نزّل AT Tools ${VERSION}` : `Download AT Tools ${VERSION}`}</a>
               <a href="#video" className="btn-ghost px-6 py-3.5 text-base">{ar ? 'اتفرج على الشرح' : 'Watch the walkthrough'}</a>
             </div>
-            <p className="mt-4 text-sm text-ink-mute" dir="ltr" style={{ textAlign: ar ? 'right' : 'left' }}>{ar ? 'مجانية لأي مهندس محتاجها. ' : 'Free for any engineer who needs it. '}<span dir="ltr">Revit 2024–2027, Windows, 11 MB</span></p>
+            <p className="mt-4 text-sm text-ink-mute" dir="ltr" style={{ textAlign: ar ? 'right' : 'left' }}>{ar ? 'مجانية لأي مهندس محتاجها، والتحميل بحساب الموقع. ' : 'Free for any engineer who needs it; the download uses your site account. '}<span dir="ltr">Revit 2024–2027, Windows, 11 MB</span></p>
           </div>
           <div id="video" className="scroll-mt-24">
             <div className="overflow-hidden rounded-[3px] border-[1.5px] border-ink bg-ink">
@@ -151,7 +150,7 @@ export default async function AtToolsPage() {
       <section className="container-x py-16 text-center">
         <p className="hand text-[1.9rem] md:text-[2.3rem]">{ar ? 'ولو الأدوات نفعتك.. ادعي لوالدي بالرحمة' : 'If the tools help you, please pray for my late father'}</p>
         <p className="mt-3 text-ink-soft" dir="ltr">Ahmed Tarek · BIM Mechanical Engineer</p>
-        <a href={SETUP} download className="btn-red mt-8 px-6 py-3.5 text-base">{ar ? `نزّل AT Tools ${VERSION}` : `Download AT Tools ${VERSION}`}</a>
+        <a href={SETUP} className="btn-red mt-8 px-6 py-3.5 text-base">{ar ? `نزّل AT Tools ${VERSION}` : `Download AT Tools ${VERSION}`}</a>
       </section>
     </>
   );

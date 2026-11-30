@@ -61,7 +61,7 @@ export default async function CourseTasks({ params, searchParams }: { params: Pr
       <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200"><div className="h-full bg-green-500 transition-colors" style={{ width: `${list.length ? (done / list.length) * 100 : 0}%` }} /></div>
 
       {sp.sent && <p className="mt-4 rounded-sheet bg-green-50 p-3 font-semibold text-green-800">{t.task_sent}</p>}
-      {sp.error && <p className="mt-4 rounded-sheet bg-red-50 p-3 text-sm font-semibold text-red-700">⚠️ {errMsg[sp.error] || sp.error}</p>}
+      {sp.error && <p className="mt-4 rounded-sheet bg-red-50 p-3 text-sm font-semibold text-red-700">{errMsg[sp.error] || sp.error}</p>}
 
       {list.length === 0 ? (
         <div className="card mt-6 p-10 text-center text-ink-soft">{t.task_no_tasks}</div>
@@ -80,7 +80,7 @@ export default async function CourseTasks({ params, searchParams }: { params: Pr
                     <div>
                       <h2 className="text-lg font-bold text-ink">{L(task, 'title', locale)}</h2>
                       <div className="mt-1 flex flex-wrap gap-2 text-xs text-ink-mute">
-                        <span className="badge bg-slate-100 text-ink-soft">{task.kind === 'quiz' ? '☑️ ' + t.task_kind_quiz : '📎 ' + t.task_kind_file}</span>
+                        <span className="badge bg-slate-100 text-ink-soft">{task.kind === 'quiz' ? '' + t.task_kind_quiz : '' + t.task_kind_file}</span>
                         <span className="badge bg-slate-100 text-ink-soft" dir="ltr">{task.max_score} pts</span>
                         {task.due_at && <span className="badge bg-amber-50 text-amber-700">{t.task_due}: {new Date(task.due_at).toLocaleDateString(ar ? 'ar-EG' : 'en-GB')}</span>}
                       </div>
@@ -99,8 +99,8 @@ export default async function CourseTasks({ params, searchParams }: { params: Pr
                   {s && (
                     <div className="mt-4 rounded-sheet bg-paper p-4 text-sm">
                       <div className="text-xs text-ink-mute" dir="ltr">{t.task_attempt} {s.attempt} · {fmt(s.submitted_at)}</div>
-                      {s.file_name && <div className="mt-1 font-semibold text-ink-soft">📎 {t.task_your_file}: <span dir="ltr">{s.file_name}</span></div>}
-                      {s.note && <div className="mt-1 text-ink-soft">💬 {s.note}</div>}
+                      {s.file_name && <div className="mt-1 font-semibold text-ink-soft">{t.task_your_file}: <span dir="ltr">{s.file_name}</span></div>}
+                      {s.note && <div className="mt-1 text-ink-soft">{s.note}</div>}
                       {task.kind === 'quiz' && graded && Array.isArray(s.answers) && (
                         <ul className="mt-3 space-y-1.5">
                           {quiz.map((q, qi) => {

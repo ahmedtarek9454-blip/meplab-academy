@@ -231,8 +231,8 @@ const ar = {
   q2: 'أتفرج على الكورس إزاي؟', a2: 'بتنزّل برنامج MEP LAB Player على جهازك، وبعد ما نراجع التحويل بيوصلك ملف التفعيل على واتساب، وبعدها تتفرج على جهازك حتى من غير نت.',
   q3: 'ينفع أتفرج على أكتر من جهاز؟', a3: 'الكود مربوط بجهاز واحد علشان حماية المحتوى. لو غيّرت جهازك كلّمنا على واتساب.',
   q4: 'لو عندي سؤال أثناء الكورس؟', a4: 'تقدر تبعتلنا على واتساب في أي وقت، وبنرد على كل الأسئلة الفنية.',
-  cta_title: 'كورسين متاحين دلوقتي',
-  cta_sub: 'دبلومة Revit Mechanical وتصميم أنظمة التكييف. والحريق والصحي والكهربا جايين قريب.',
+  cta_title: 'دبلومة Revit Mechanical متاحة دلوقتي',
+  cta_sub: 'كورسات الحريق والصحي والكهربا جايين قريب',
   // ---- course details / recorded ----
   recorded_badge: 'كورس مسجّل',
   recorded_note: 'الكورس مسجّل بالكامل (مش لايف): بتتفرج في أي وقت يناسبك على MEP LAB Player، ومع كل موديول تاسك بتسلّمه وبنراجعه لك.',
@@ -503,8 +503,8 @@ const en: Dict = {
   q2: 'How do I watch?', a2: 'Install MEP LAB Player on your PC; after we review your payment you get your activation file on WhatsApp, then watch on your PC — even offline.',
   q3: 'Can I watch on more than one PC?', a3: 'The code is bound to one PC to protect the content. If you change your PC, message us on WhatsApp.',
   q4: 'What if I have a question during the course?', a4: 'Message us on WhatsApp anytime — we answer every technical question.',
-  cta_title: 'Two courses open now',
-  cta_sub: 'The Revit Mechanical Diploma and HVAC Systems Design. Fire, plumbing and electrical are coming soon.',
+  cta_title: 'The Revit Mechanical Diploma is open now',
+  cta_sub: 'Fire, plumbing and electrical courses are coming soon',
   // ---- course details / recorded ----
   recorded_badge: 'Recorded course',
   recorded_note: 'Fully recorded (not live): watch whenever suits you on MEP LAB Player, and each module has an assignment we review.',

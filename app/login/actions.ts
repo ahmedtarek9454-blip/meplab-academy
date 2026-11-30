@@ -2,8 +2,7 @@
 import { redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
-import { toSheet, normWhatsapp } from '@/lib/sheet';
-import { DEPARTMENTS, COUNTRIES, cleanYear, readPrevCourse } from '@/lib/education';
+import { toSheet } from '@/lib/sheet';
 import { saveEvent } from '@/lib/stats/store';
 import { ipHashFromHeaders } from '@/lib/stats/ip';
 import { recoveryLink } from '@/lib/authLinks';
@@ -33,36 +32,39 @@ export async function signIn(formData: FormData) {
   redirect(next);
 }
 
+/** where a new member's sign-up came from, for the members sheet */
+function sourceOf(next: string) {
+  return next.startsWith('/cv-check') ? 'فحص الـ CV' : next.startsWith('/cv-builder') ? 'اعمل CV' : next.startsWith('/courses') ? 'الكورسات' : next.startsWith('/general-notes') ? 'General Notes' : next.startsWith('/monthly-project') ? 'المشروع الشهري' : next.startsWith('/at-tools') ? 'AT Tools' : 'الموقع';
+}
+
+/**
+ * Step 1 of 2: name, e-mail and password only. WhatsApp, department, university, country, graduation year
+ * and the optional previous course are asked on /welcome, before the member's first use of any service.
+ */
 export async function signUp(formData: FormData) {
   const next = safeNext(formData.get('next'));
   const full_name = String(formData.get('full_name') || '').trim().slice(0, 80);
-  const phone = normWhatsapp(String(formData.get('phone') || ''));
   const email = String(formData.get('email') || '').trim().toLowerCase();
-  if (full_name.length < 3) redirect(`/signup?error=name&next=${encodeURIComponent(next)}`);
-  if (!phone) redirect(`/signup?error=phone&next=${encodeURIComponent(next)}`);
-  if (String(formData.get('password') || '').length < 8) redirect(`/signup?error=weak&next=${encodeURIComponent(next)}`);
-  const department = String(formData.get('department') || '').trim();
-  const university = String(formData.get('university') || '').trim().slice(0, 80);
-  const grad_year = cleanYear(formData.get('grad_year'));
-  const country = String(formData.get('country') || '').trim();
-  if (!DEPARTMENTS.includes(department) || !COUNTRIES.includes(country) || university.length < 3 || !grad_year) redirect(`/signup?error=edu&next=${encodeURIComponent(next)}`);
-  const prev = readPrevCourse(formData);
-  if (prev === 'prev') redirect(`/signup?error=prev&next=${encodeURIComponent(next)}`);
+  const gate = formData.get('gate') ? '&gate=1' : '';
+  const back = (e: string) => `/signup?error=${e}${gate}&next=${encodeURIComponent(next)}`;
+  if (full_name.length < 3) redirect(back('name'));
+  if (String(formData.get('password') || '').length < 8) redirect(back('weak'));
+  const after = `/welcome?next=${encodeURIComponent(next)}`;
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password: String(formData.get('password') || ''),
     options: {
-      data: { full_name, phone, department, university, grad_year, country, prev_course: prev.prev_course, prev_course_when: prev.prev_course_when },
-      emailRedirectTo: `${await siteUrl()}/auth/callback?next=${encodeURIComponent(next)}`
+      data: { full_name, signup_source: sourceOf(next) },
+      emailRedirectTo: `${await siteUrl()}/auth/callback?next=${encodeURIComponent(after)}`
     }
   });
-  if (error) redirect(`/signup?error=${/already|registered|exists/i.test(error.message) ? 'exists' : '1'}&next=${encodeURIComponent(next)}`);
+  if (error) redirect(back(/already|registered|exists/i.test(error.message) ? 'exists' : '1'));
   try { await saveEvent('signup', ipHashFromHeaders(await headers())); } catch {}
-  await toSheet({ event: 'signup', name: full_name, email, whatsapp: phone, department, university, grad_year, country, prev_course: prev.prev_course, prev_course_when: prev.prev_course_when, source: next.startsWith('/cv-check') ? 'فحص الـ CV' : next.startsWith('/cv-builder') ? 'اعمل CV' : next.startsWith('/courses') ? 'الكورسات' : next.startsWith('/general-notes') ? 'General Notes' : next.startsWith('/monthly-project') ? 'المشروع الشهري' : next.startsWith('/at-tools') ? 'AT Tools' : 'الموقع' });
+  await toSheet({ event: 'signup', name: full_name, email, source: sourceOf(next) });
   // If email confirmation is disabled, a session exists already
-  if (data.session) redirect(next);
-  redirect(`/login?check=1&next=${encodeURIComponent(next)}`);
+  if (data.session) redirect(`${after}&new=1`);
+  redirect(`/login?check=1&next=${encodeURIComponent(after)}`);
 }
 
 export async function signInWithGoogle(formData: FormData) {

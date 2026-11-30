@@ -38,15 +38,29 @@ export async function requireUser(next = '/dashboard') {
 }
 
 /**
- * Every service needs an account with a complete profile (Hamada, 30 Nov 2026):
- * no account → sign-up (then back here); missing WhatsApp / department / university / country / graduation year → profile. Admins pass.
+ * Every service needs an account with a complete profile (Hamada, 30 Nov 2026).
+ * Sign-up is short (name, e-mail, password, or Google); WhatsApp, department, university, country and
+ * graduation year are asked once on /welcome before the first use. Admins pass.
  * Without the database keys accounts can't work, so nothing is gated.
  */
-export async function requireMember(next: string) {
+export type Gate = { kind: 'guest' | 'incomplete'; href: string; login: string } | null;
+
+/** For pages: never redirects. A visitor sees the service's public page and the gate says where "start" goes. */
+export async function memberGate(next: string) {
   const s = await getSession();
-  if (!SUPABASE_READY) return s;
-  if (!s.user) redirect(`/signup?gate=1&next=${encodeURIComponent(next)}`);
-  if (!s.isAdmin && missingProfile(s.profile, s.user.user_metadata)) redirect(`/profile?complete=1&next=${encodeURIComponent(next)}`);
+  let gate: Gate = null;
+  if (SUPABASE_READY) {
+    const n = encodeURIComponent(next);
+    if (!s.user) gate = { kind: 'guest', href: `/signup?gate=1&next=${n}`, login: `/login?gate=1&next=${n}` };
+    else if (!s.isAdmin && missingProfile(s.profile, s.user.user_metadata)) gate = { kind: 'incomplete', href: `/welcome?next=${n}`, login: '' };
+  }
+  return { ...s, gate };
+}
+
+/** For actions and downloads: sends the visitor to sign-up, or to the one-time details step, then back. */
+export async function requireMember(next: string) {
+  const s = await memberGate(next);
+  if (s.gate) redirect(s.gate.href);
   return s;
 }
 
