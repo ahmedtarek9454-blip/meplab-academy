@@ -6,20 +6,25 @@ import { PAY_INSTAPAY, PAY_VODAFONE_CASH } from '@/lib/pricing';
 import { CURRENT, WINNERS, MONTHLY_PRICE_EGP, STUDENT_FREE_MONTHS, PROJECT_CLASSROOM_URL } from '@/lib/data/monthlyProject';
 
 export const metadata = {
-  title: 'المشروع الشهري — مشروع حقيقي كل شهر وتصحيح بالدرجة | MEP LAB',
-  description: 'كل شهر مشروع MEP حقيقي: تسلّمه، يتصحح بدرجة وملاحظات، وأحسن 3 بيتعرضوا على الموقع. أول مشروع ببلاش.'
+  title: 'المشروع الشهري — اشتغل على مشروع حقيقي واتصحح بالدرجة | MEP LAB',
+  description: 'كل شهر مشروع MEP زي اللي بيجي المكتب الفني. تسلّمه، يتصحح بدرجة وملاحظات مكتوبة على كل بند، وأحسن 3 بيتعرضوا على الموقع. أول مشروع ببلاش.'
 };
 
 const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-function monthName(ym: string, ar: boolean) {
-  const [y, m] = ym.split('-').map(Number);
-  return `${(ar ? MONTHS_AR : MONTHS_EN)[m - 1]} ${y}`;
-}
-function dayName(d: string, ar: boolean) {
-  const [y, m, day] = d.split('-').map(Number);
-  return ar ? `${day} ${MONTHS_AR[m - 1]} ${y}` : `${day} ${MONTHS_EN[m - 1]} ${y}`;
-}
+const monthName = (ym: string, ar: boolean) => { const [y, m] = ym.split('-').map(Number); return `${(ar ? MONTHS_AR : MONTHS_EN)[m - 1]} ${y}`; };
+const dayName = (d: string, ar: boolean) => { const [y, m, day] = d.split('-').map(Number); return `${day} ${(ar ? MONTHS_AR : MONTHS_EN)[m - 1]} ${y}`; };
+const freeMonthsAr = (n: number) => (n === 1 ? 'شهر' : n === 2 ? 'شهرين' : `${n} شهور`);
+
+const Step = ({ n, h, d }: { n: number; h: string; d: string }) => (
+  <li className="relative flex gap-4">
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-[1.5px] border-ink bg-white font-bold text-ink">{n}</span>
+    <div className="pt-1">
+      <div className="font-bold text-ink">{h}</div>
+      <div className="mt-1 leading-7 text-ink-soft">{d}</div>
+    </div>
+  </li>
+);
 
 export default async function MonthlyProjectPage() {
   const locale = await getLocale();
@@ -27,123 +32,237 @@ export default async function MonthlyProjectPage() {
   const { user } = await getSession();
   const p = CURRENT;
   const L = (x: { ar: string; en: string }) => (ar ? x.ar : x.en);
+  const total = p.grading.reduce((s, g) => s + g.pts, 0);
+  const month = monthName(p.month, ar);
 
   const joinMsg = ar
-    ? `السلام عليكم، عايز أشترك في المشروع الشهري (${monthName(p.month, true)}). إيميل حسابي: `
-    : `Hello, I'd like to join the monthly project (${monthName(p.month, false)}). My account e-mail: `;
+    ? `السلام عليكم، عايز أشترك في مشروع ${monthName(p.month, true)}. إيميل حسابي على الموقع: `
+    : `Hello, I'd like to join the ${monthName(p.month, false)} project. My site account e-mail: `;
   const joinHref = PROJECT_CLASSROOM_URL || (WHATSAPP ? `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(joinMsg)}` : 'https://m.me/MEPLAB.EGY');
-  const total = p.grading.reduce((s, g) => s + g.pts, 0);
+  const cta = ar ? `ابدأ مشروع ${month}` : `Start the ${month} project`;
+
+  const faq: [string, string][] = ar
+    ? [
+        ['لازم أكون مشترك في كورس؟', 'لأ. أي مهندس عنده حساب على الموقع يقدر يشترك، وأول مشروع ببلاش.'],
+        ['مين بيصحح؟', 'م/ أحمد طارق بنفسه. كل بند بياخد درجة وملاحظة مكتوبة: إيه الصح، وإيه الغلط، وكان المفروض يتعمل إزاي.'],
+        ['مستواي لسه مبتدئ، ينفع؟', 'ينفع. المشروع مكتوب بخطوات واضحة، والملاحظات هي اللي بتعلّمك. المهم تسلّم.'],
+        ['أقدر أوقف الاشتراك؟', 'أيوه. الدفع شهر بشهر، ومفيش أي التزام.'],
+        ['أعمل إيه بالمشروع بعد ما يخلص؟', 'حطه في البورتفوليو والـ CV. ده شغل حقيقي معمول بنفس طريقة المكتب الفني، ومتصحح بدرجة.']
+      ]
+    : [
+        ['Do I need to be in a course?', 'No. Any engineer with a site account can join, and the first project is free.'],
+        ['Who grades it?', 'Eng. Ahmed Tarek himself. Every item gets a score and a written note: what is right, what is wrong, and how it should have been done.'],
+        ['I am still a beginner. Can I join?', 'Yes. The brief is written step by step, and the notes are what teach you. What matters is that you submit.'],
+        ['Can I stop?', 'Yes. You pay month by month, with no commitment.'],
+        ['What do I do with the project afterwards?', 'Put it in your portfolio and CV. It is real work done the way a technical office does it, and it is graded.']
+      ];
 
   return (
     <>
+      {/* hero */}
       <section className="border-b-[1.5px] border-ink bg-sheet">
-        <div className="container-x pb-14 pt-12 md:pb-16 md:pt-14">
-          <div className="eyebrow">{ar ? `مشروع ${monthName(p.month, true)}` : `${monthName(p.month, false)} project`}</div>
-          <h1 className="display max-w-3xl text-[2.2rem] leading-tight md:text-[3.2rem]">{ar ? 'مشروع حقيقي كل شهر، وتصحيح بالدرجة والملاحظات' : 'A real project every month, graded with notes'}</h1>
-          <p className="mt-4 max-w-2xl text-lg leading-8 text-ink-soft">
-            {ar
-              ? 'الكورس بيعلّمك الأداة، والمشروع بيعلّمك الشغل. كل شهر مشروع زي اللي بيجي المكتب الفني: تسلّمه، أصححه بنفسي بدرجة وملاحظات على كل جزء، وأحسن 3 بيتعرضوا هنا باسمهم.'
-              : 'A course teaches you the tool; a project teaches you the job. Every month, a project like the ones a technical office gets: you submit it, I grade every part myself with notes, and the top 3 are shown here by name.'}
-          </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <a href={joinHref} target="_blank" rel="noopener" className="btn-red px-6 py-3.5 text-base">{ar ? 'اشترك في مشروع الشهر' : "Join this month's project"}</a>
-            <a href="#brief" className="btn-ghost px-6 py-3.5 text-base">{ar ? 'شوف المشروع' : 'See the project'}</a>
+        <div className="container-x grid items-end gap-10 pb-14 pt-12 md:pb-16 md:pt-16 lg:grid-cols-[1.35fr,1fr]">
+          <div>
+            <div className="eyebrow">{ar ? 'المشروع الشهري' : 'The monthly project'}</div>
+            <h1 className="display text-[2.3rem] leading-[1.2] md:text-[3.4rem]">
+              {ar ? <>الكورس بيعلّمك البرنامج.<br />المشروع بيعلّمك الشغل.</> : <>A course teaches you the software.<br />A project teaches you the job.</>}
+            </h1>
+            <p className="mt-5 max-w-2xl text-lg leading-8 text-ink-soft">
+              {ar
+                ? 'كل شهر مشروع MEP زي اللي بيوصل المكتب الفني بالظبط. بتشتغل عليه، وتسلّمه، ويرجعلك متصحح بدرجة وملاحظات مكتوبة على كل بند. وأحسن 3 مشاريع بيتعرضوا هنا بأسماء أصحابها.'
+                : 'Every month, an MEP project exactly like the ones a technical office gets. You work on it, submit it, and get it back graded, with written notes on every item. The top 3 are shown here under their authors’ names.'}
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <a href={joinHref} target="_blank" rel="noopener" className="btn-red px-6 py-3.5 text-base">{cta}</a>
+              <a href="#brief" className="btn-ghost px-6 py-3.5 text-base">{ar ? 'اقرا المشروع الأول' : 'Read the brief first'}</a>
+            </div>
+            <p className="mt-4 text-sm text-ink-mute">
+              {ar ? 'أول مشروع ببلاش' : 'First project free'} · {ar ? `وبعده ${MONTHLY_PRICE_EGP} جنيه في الشهر` : `then ${MONTHLY_PRICE_EGP} EGP a month`}
+              {!user && <> · <Link href="/signup" className="underline">{ar ? 'محتاج حساب على الموقع' : 'needs a site account'}</Link></>}
+            </p>
           </div>
-          {!user && <p className="mt-4 text-sm text-ink-mute">{ar ? <>محتاج <Link href="/signup" className="underline">حساب على الموقع</Link> عشان التسليم والدرجة يتسجلوا باسمك.</> : <>You need <Link href="/signup" className="underline">an account</Link> so your submission and grade are recorded under your name.</>}</p>}
+
+          {/* this month at a glance, as a drawing title block */}
+          <div className="sheet overflow-hidden">
+            <div className="border-b border-line bg-ink px-5 py-3 text-sm font-bold text-white">{ar ? `مشروع ${month}` : `${month} project`}</div>
+            <dl className="divide-y divide-line text-[15px]">
+              {[
+                [ar ? 'المشروع' : 'Project', L(p.title)],
+                [ar ? 'آخر معاد للتسليم' : 'Due', dayName(p.due, ar)],
+                [ar ? 'البرامج' : 'Software', p.tools.join(' · ')],
+                [ar ? 'التصحيح' : 'Graded out of', `${total}`]
+              ].map(([k, v]) => (
+                <div key={k} className="grid grid-cols-[8.5rem,1fr] gap-3 px-5 py-3">
+                  <dt className="text-ink-mute">{k}</dt>
+                  <dd className="font-bold text-ink">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
       </section>
 
-      <section className="container-x grid gap-5 py-12 md:grid-cols-3">
-        {[
-          { h: ar ? 'أول مشروع ببلاش' : 'First project free', d: ar ? 'لأي حد عنده حساب على الموقع.' : 'For anyone with a site account.' },
-          { h: ar ? `${MONTHLY_PRICE_EGP} جنيه في الشهر` : `${MONTHLY_PRICE_EGP} EGP a month`, d: ar ? 'بعد أول مشروع. تدفع شهر بشهر وتوقف وقت ما تحب.' : 'After the first project. Pay month by month, stop any time.' },
-          { h: ar ? `طلبة الدبلومة: ${STUDENT_FREE_MONTHS === 1 ? 'شهر' : STUDENT_FREE_MONTHS === 2 ? 'شهرين' : `${STUDENT_FREE_MONTHS} شهور`} ببلاش` : `Diploma students: ${STUDENT_FREE_MONTHS} months free`, d: ar ? 'لو مشترك في دبلومة Revit Mechanical.' : 'If you are in the Revit Mechanical diploma.' }
-        ].map((x) => (
-          <div key={x.h} className="card p-6">
-            <h2 className="text-xl font-bold text-ink">{x.h}</h2>
-            <p className="mt-2 leading-7 text-ink-soft">{x.d}</p>
-          </div>
-        ))}
+      {/* what you get */}
+      <section className="container-x py-14">
+        <h2 className="h-section">{ar ? 'هتطلع بإيه كل شهر' : 'What you get each month'}</h2>
+        <div className="mt-8 grid gap-5 md:grid-cols-3">
+          {(ar
+            ? [
+                ['مشروع حقيقي', 'مش تمرين على البرنامج. مبنى فعلي بمتطلبات ومعايير ومعاد تسليم، زي ما بيجيلك في الشغل.'],
+                ['تصحيح بالملاحظات', 'درجة على كل بند، وملاحظة مكتوبة بتقولك فين الغلط، وإزاي يتصلح، وليه.'],
+                ['شغل يتحط في الـ CV', 'آخر كل شهر عندك مشروع كامل متصحح تقدر تعرضه في الإنترفيو والبورتفوليو.']
+              ]
+            : [
+                ['A real project', 'Not a software exercise. A real building with requirements, standards and a deadline, as you would get at work.'],
+                ['Graded with notes', 'A score on each item, and a written note on what is wrong, how to fix it and why.'],
+                ['Work for your CV', 'Each month ends with a complete, graded project you can show in interviews and in your portfolio.']
+              ]
+          ).map(([h, d]) => (
+            <div key={h} className="card p-6">
+              <h3 className="text-xl font-bold text-ink">{h}</h3>
+              <p className="mt-2 leading-7 text-ink-soft">{d}</p>
+            </div>
+          ))}
+        </div>
       </section>
 
+      {/* the brief */}
       <section id="brief" className="scroll-mt-24 border-y-[1.5px] border-ink bg-paper">
-        <div className="container-x grid gap-10 py-14 lg:grid-cols-[1.3fr,1fr]">
+        <div className="container-x grid gap-10 py-14 lg:grid-cols-[1.35fr,1fr]">
           <div>
-            <div className="eyebrow">{ar ? 'المشروع' : 'The project'}</div>
-            <h2 className="display text-3xl">{L(p.title)}</h2>
-            <p className="mt-4 max-w-2xl leading-8 text-ink-soft">{L(p.brief)}</p>
+            <div className="eyebrow">{ar ? `مشروع ${month}` : `${month} project`}</div>
+            <h2 className="h-section">{L(p.title)}</h2>
+            <p className="mt-4 max-w-2xl text-lg leading-8 text-ink-soft">{L(p.brief)}</p>
 
-            <h3 className="mt-8 text-lg font-bold text-ink">{ar ? 'المطلوب' : 'Scope'}</h3>
-            <ul className="mt-3 space-y-2">
-              {p.scope.map((s, i) => <li key={i} className="flex gap-3 leading-7 text-ink-soft"><span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ink" />{L(s)}</li>)}
-            </ul>
-
-            <h3 className="mt-8 text-lg font-bold text-ink">{ar ? 'هتسلّم' : 'You submit'}</h3>
-            <ul className="mt-3 space-y-2">
-              {p.deliverables.map((s, i) => <li key={i} className="flex gap-3 leading-7 text-ink-soft"><span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ink" />{L(s)}</li>)}
-            </ul>
-            <p className="mt-6 text-sm text-ink-mute" dir="ltr" style={{ textAlign: ar ? 'right' : 'left' }}>{p.tools.join(' · ')}</p>
+            <div className="mt-8 grid gap-8 sm:grid-cols-2">
+              <div>
+                <h3 className="text-lg font-bold text-ink">{ar ? 'المطلوب منك' : 'What you do'}</h3>
+                <ol className="mt-3 space-y-2.5">
+                  {p.scope.map((s, i) => (
+                    <li key={i} className="flex gap-3 leading-7 text-ink-soft">
+                      <span className="w-5 shrink-0 font-bold text-brand-blue">{i + 1}</span>{L(s)}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-ink">{ar ? 'هتسلّم' : 'What you submit'}</h3>
+                <ul className="mt-3 space-y-2.5">
+                  {p.deliverables.map((s, i) => (
+                    <li key={i} className="flex gap-3 leading-7 text-ink-soft"><span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ink" />{L(s)}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           </div>
 
-          <div>
-            <div className="card p-6">
-              <div className="text-sm font-bold text-brand-blue">{ar ? 'آخر معاد للتسليم' : 'Due'}</div>
-              <div className="mt-1 text-2xl font-bold text-ink">{dayName(p.due, ar)}</div>
-              <h3 className="mt-6 text-lg font-bold text-ink">{ar ? `التصحيح (من ${total})` : `Grading (out of ${total})`}</h3>
-              <ul className="mt-3">
+          <div className="lg:pt-10">
+            <div className="sheet p-6">
+              <h3 className="text-lg font-bold text-ink">{ar ? `بيتصحح إزاي (من ${total})` : `How it is graded (out of ${total})`}</h3>
+              <ul className="mt-4">
                 {p.grading.map((g, i) => (
-                  <li key={i} className="flex items-baseline justify-between gap-4 border-t border-line py-2.5">
-                    <span className="leading-6 text-ink-soft">{L(g)}</span>
-                    <span className="shrink-0 font-bold text-ink" dir="ltr">{g.pts}</span>
+                  <li key={i} className="border-t border-line py-3">
+                    <div className="flex items-baseline justify-between gap-4">
+                      <span className="leading-6 text-ink">{L(g)}</span>
+                      <span className="shrink-0 font-bold text-ink" dir="ltr">{g.pts}</span>
+                    </div>
+                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full bg-ink" style={{ width: `${(g.pts / total) * 100}%` }} /></div>
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 text-sm leading-6 text-ink-mute">{ar ? 'كل تسليم بيرجعلك بالدرجة وملاحظات مكتوبة على كل بند.' : 'Every submission comes back with a score and written notes on each item.'}</p>
+              <p className="mt-4 text-sm leading-6 text-ink-mute">{ar ? 'المشروع بيرجعلك بالدرجة وملاحظة مكتوبة على كل بند.' : 'Your project comes back with the score and a written note on every item.'}</p>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="container-x grid gap-10 py-14 md:grid-cols-2">
-        <div>
-          <h2 className="display text-3xl">{ar ? 'إزاي تشترك' : 'How to join'}</h2>
-          <ol className="mt-6 space-y-4">
-            {(ar
-              ? ['اعمل حساب على الموقع لو مش عندك.', 'اضغط "اشترك في مشروع الشهر" وابعت إيميل حسابك.', `أول مشروع ببلاش. بعده ادفع ${MONTHLY_PRICE_EGP} جنيه إنستاباي على ${PAY_INSTAPAY} أو فودافون كاش على ${PAY_VODAFONE_CASH} وابعت صورة التحويل.`, 'هيوصلك كود الـ Classroom، وتسلّم ملفاتك عليه قبل آخر معاد.']
-              : ['Make a site account if you do not have one.', 'Tap "Join this month\'s project" and send your account e-mail.', `The first project is free. After it, pay ${MONTHLY_PRICE_EGP} EGP by InstaPay to ${PAY_INSTAPAY} or Vodafone Cash to ${PAY_VODAFONE_CASH} and send the receipt.`, 'You get the Classroom code and hand in your files there before the due date.']
-            ).map((s, i) => (
-              <li key={i} className="flex gap-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-[1.5px] border-ink text-sm font-bold">{i + 1}</span>
-                <span className="pt-0.5 leading-7 text-ink-soft">{s}</span>
-              </li>
-            ))}
-          </ol>
-          <a href={joinHref} target="_blank" rel="noopener" className="btn-red mt-6">{ar ? 'اشترك في مشروع الشهر' : "Join this month's project"}</a>
+      {/* pricing */}
+      <section className="container-x py-14">
+        <h2 className="h-section">{ar ? 'الاشتراك' : 'Pricing'}</h2>
+        <div className="mt-8 grid gap-5 md:grid-cols-3">
+          <div className="card border-[1.5px] border-ink p-6">
+            <div className="text-sm font-bold text-brand-blue">{ar ? 'أول مشروع' : 'First project'}</div>
+            <div className="mt-2 text-3xl font-bold text-ink">{ar ? 'ببلاش' : 'Free'}</div>
+            <p className="mt-3 leading-7 text-ink-soft">{ar ? 'لأي حد عنده حساب على الموقع. جرّب وشوف التصحيح بنفسك.' : 'For anyone with a site account. Try it and see the grading yourself.'}</p>
+          </div>
+          <div className="card p-6">
+            <div className="text-sm font-bold text-brand-blue">{ar ? 'بعد كده' : 'After that'}</div>
+            <div className="mt-2 text-3xl font-bold text-ink" dir="ltr" style={{ textAlign: ar ? 'right' : 'left' }}>{MONTHLY_PRICE_EGP} <span className="text-lg font-medium text-ink-soft">{ar ? 'جنيه / شهر' : 'EGP / month'}</span></div>
+            <p className="mt-3 leading-7 text-ink-soft">{ar ? 'تدفع شهر بشهر، وتوقف وقت ما تحب.' : 'Pay month by month and stop whenever you like.'}</p>
+          </div>
+          <div className="card p-6">
+            <div className="text-sm font-bold text-brand-blue">{ar ? 'طلبة دبلومة Revit Mechanical' : 'Revit Mechanical diploma students'}</div>
+            <div className="mt-2 text-3xl font-bold text-ink">{ar ? `${freeMonthsAr(STUDENT_FREE_MONTHS)} ببلاش` : `${STUDENT_FREE_MONTHS} months free`}</div>
+            <p className="mt-3 leading-7 text-ink-soft">{ar ? 'هدية مع الدبلومة، عشان تطبّق اللي اتعلمته على مشاريع حقيقية.' : 'Included with the diploma, so you apply what you learned on real projects.'}</p>
+          </div>
         </div>
+      </section>
 
-        <div>
-          <h2 className="display text-3xl">{ar ? 'أحسن 3' : 'Top 3'}</h2>
-          {WINNERS.items.length ? (
-            <>
-              <p className="mt-2 text-ink-soft">{monthName(WINNERS.month, ar)}</p>
-              <ol className="mt-6 space-y-3">
-                {WINNERS.items.slice(0, 3).map((w, i) => (
-                  <li key={w.name} className="card flex items-center gap-4 p-4">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink font-bold text-white">{i + 1}</span>
-                    <div className="flex-1">
-                      <div className="font-bold text-ink">{w.name}</div>
-                      {w.note && <div className="text-sm text-ink-soft">{w.note}</div>}
-                    </div>
-                    <span className="font-bold text-ink" dir="ltr">{w.score}/{total}</span>
-                  </li>
-                ))}
-              </ol>
-            </>
-          ) : (
-            <div className="mt-6 rounded-[3px] border-[1.5px] border-dashed border-ink-mute p-6 leading-7 text-ink-soft">
-              {ar ? `أول 3 هيتعرضوا هنا بعد تصحيح مشروع ${monthName(p.month, true)}. ممكن يكون اسمك.` : `The first top 3 appear here once the ${monthName(p.month, false)} project is graded. It could be you.`}
-            </div>
-          )}
+      {/* how to join + top 3 */}
+      <section className="border-y-[1.5px] border-ink bg-paper">
+        <div className="container-x grid gap-12 py-14 md:grid-cols-2">
+          <div>
+            <h2 className="h-section">{ar ? 'إزاي تبدأ' : 'How to start'}</h2>
+            <ol className="mt-8 space-y-6">
+              {ar ? (
+                <>
+                  <Step n={1} h="اعمل حساب على الموقع" d="لو عندك حساب، اتخطى الخطوة دي." />
+                  <Step n={2} h="ابعتلنا إيميل حسابك" d={`دوس "${cta}" وابعت الإيميل على واتساب.`} />
+                  <Step n={3} h="ادفع، لو مش أول مشروع" d={`${MONTHLY_PRICE_EGP} جنيه إنستاباي على ${PAY_INSTAPAY} أو فودافون كاش على ${PAY_VODAFONE_CASH}، وابعت صورة التحويل.`} />
+                  <Step n={4} h="سلّم على Google Classroom" d="هيوصلك كود الكلاس، وتسلّم عليه ملفاتك قبل آخر معاد." />
+                </>
+              ) : (
+                <>
+                  <Step n={1} h="Make a site account" d="Skip this if you already have one." />
+                  <Step n={2} h="Send us your account e-mail" d={`Tap "${cta}" and send the e-mail on WhatsApp.`} />
+                  <Step n={3} h="Pay, unless it is your first project" d={`${MONTHLY_PRICE_EGP} EGP by InstaPay to ${PAY_INSTAPAY} or Vodafone Cash to ${PAY_VODAFONE_CASH}, then send the receipt.`} />
+                  <Step n={4} h="Submit on Google Classroom" d="You get the class code and hand in your files there before the due date." />
+                </>
+              )}
+            </ol>
+            <a href={joinHref} target="_blank" rel="noopener" className="btn-red mt-8 px-6 py-3.5 text-base">{cta}</a>
+          </div>
+
+          <div>
+            <h2 className="h-section">{ar ? 'أحسن 3 في الشهر' : 'Top 3 of the month'}</h2>
+            {WINNERS.items.length ? (
+              <>
+                <p className="mt-2 text-ink-soft">{monthName(WINNERS.month, ar)}</p>
+                <ol className="mt-6 space-y-3">
+                  {WINNERS.items.slice(0, 3).map((w, i) => (
+                    <li key={w.name} className="card flex items-center gap-4 p-4">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink font-bold text-white">{i + 1}</span>
+                      <div className="flex-1">
+                        <div className="font-bold text-ink">{w.name}</div>
+                        {w.note && <div className="text-sm text-ink-soft">{w.note}</div>}
+                      </div>
+                      <span className="font-bold text-ink" dir="ltr">{w.score}/{total}</span>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            ) : (
+              <div className="mt-8 rounded-[3px] border-[1.5px] border-dashed border-ink-mute bg-white p-6">
+                <p className="hand text-[1.6rem] leading-snug text-ink">{ar ? 'المكان ده لسه فاضي' : 'This spot is still empty'}</p>
+                <p className="mt-2 leading-7 text-ink-soft">{ar ? `أول 3 أسماء هتظهر هنا بعد تصحيح مشروع ${month}، ومعاهم درجاتهم.` : `The first three names appear here, with their scores, once the ${month} project is graded.`}</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* faq */}
+      <section className="container-x py-14">
+        <h2 className="h-section">{ar ? 'أسئلة بتتسأل' : 'Questions'}</h2>
+        <div className="mt-8 grid gap-x-10 md:grid-cols-2">
+          {faq.map(([q, a]) => (
+            <details key={q} className="group border-t border-line py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-bold text-ink">
+                {q}<span className="text-xl text-ink-mute transition-transform group-open:rotate-45">+</span>
+              </summary>
+              <p className="mt-2 leading-7 text-ink-soft">{a}</p>
+            </details>
+          ))}
         </div>
       </section>
     </>

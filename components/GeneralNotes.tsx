@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react';
 import { SYSTEMS, TYPES, CODES, buildNotes, type Sys, type PType, type Code } from '@/lib/notes/generalNotes';
 import { track } from '@/lib/stats/track';
+import { notesPdf, notesDxf, fileBase } from '@/lib/notes/export';
 
 type Loc = 'ar' | 'en';
 
@@ -63,6 +64,15 @@ export default function GeneralNotes({ locale }: { locale: Loc }) {
     a.click();
   }
 
+  function save(blob: Blob, ext: string) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${fileBase(notes, project)}.${ext}`;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  function pdf() { track('notes_pdf', { sys, type, code }); save(new Blob([notesPdf(notes, project) as BlobPart], { type: 'application/pdf' }), 'pdf'); }
+  function dxf() { track('notes_dxf', { sys, type, code }); save(new Blob([notesDxf(notes, project)], { type: 'application/dxf' }), 'dxf'); }
+
   const Pick = <T extends string,>({ label, value, set, opts }: { label: string; value: T; set: (v: any) => void; opts: { id: T; ar: string; en: string }[] }) => (
     <fieldset>
       <legend className="mb-2 text-sm font-bold text-ink">{label}</legend>
@@ -89,9 +99,11 @@ export default function GeneralNotes({ locale }: { locale: Loc }) {
         </label>
         <div className="flex flex-wrap gap-3">
           <button type="button" onClick={word} className="btn-red">{ar ? 'نزّل Word' : 'Download Word'}</button>
+          <button type="button" onClick={pdf} className="btn-ghost">PDF</button>
+          <button type="button" onClick={dxf} className="btn-ghost" title={ar ? 'للأوتوكاد' : 'For AutoCAD'}>DXF</button>
           <button type="button" onClick={copy} className="btn-ghost">{copied ? (ar ? 'اتنسخ' : 'Copied') : (ar ? 'انسخ النص' : 'Copy text')}</button>
         </div>
-        <p className="text-sm leading-6 text-ink-mute">{ar ? 'القيم دي القيم المعتادة. راجعها على مواصفات مشروعك قبل ما تحطها على اللوحة.' : 'These are typical values. Check them against your project specification before they go on the drawing.'}</p>
+        <p className="text-sm leading-6 text-ink-mute">{ar ? 'الـ DXF بيفتح على أي أوتوكاد: نصوص على لير G-NOTES بارتفاع 2.5 مم، اعملها Copy وحطها على اللوحة. ' : 'The DXF opens in any AutoCAD: text on layer G-NOTES, 2.5 mm high; copy it onto your drawing. '}{ar ? 'القيم دي القيم المعتادة. راجعها على مواصفات مشروعك قبل ما تحطها على اللوحة.' : 'These are typical values. Check them against your project specification before they go on the drawing.'}</p>
       </div>
 
       <div className="sheet p-6 md:p-8" dir="ltr">
