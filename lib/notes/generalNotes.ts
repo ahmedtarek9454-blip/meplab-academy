@@ -93,7 +93,7 @@ const BASE: Record<Sys, string[]> = {
     'Drawings are diagrammatic. Coordinate the routing with architectural, structural and other MEP services before installation.',
     'Domestic cold and hot water pipes shall be PPR PN20 (or as specified), insulated where required by the specification.',
     'Drainage, waste and vent pipes shall be uPVC (DWV) per the specification, with solvent-cemented joints.',
-    'Minimum slope of horizontal drainage pipes: 2% for pipes up to 75 mm, and 1% for pipes 100 mm and above, unless noted otherwise.',
+    'Minimum slope of horizontal drainage pipes: 2% for pipes 65 mm and smaller, and 1% for pipes 80 mm to 150 mm, unless noted otherwise.',
     'Provide cleanouts at the base of every stack, at every change of direction greater than 45°, and at intervals not exceeding 15 m on horizontal runs.',
     'Every fixture shall be trapped and vented. Vent pipes shall terminate at least 300 mm above the roof and 3 m away from any air intake.',
     'Provide isolating valves on every branch serving a group of fixtures and on each fixture connection.',

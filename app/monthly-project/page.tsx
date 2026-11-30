@@ -3,11 +3,11 @@ import { getLocale } from '@/lib/i18n';
 import { getSession } from '@/lib/auth';
 import { WHATSAPP } from '@/lib/whatsapp';
 import { PAY_INSTAPAY, PAY_VODAFONE_CASH } from '@/lib/pricing';
-import { CURRENT, WINNERS, MONTHLY_PRICE_EGP, STUDENT_FREE_MONTHS, PROJECT_CLASSROOM_URL } from '@/lib/data/monthlyProject';
+import { TRACKS, MONTH, DUE, WINNERS, MONTHLY_PRICE_EGP, STUDENT_FREE_MONTHS, FULL_MARK_DISCOUNT_PCT, PROJECT_CLASSROOM_URL } from '@/lib/data/monthlyProject';
 
 export const metadata = {
-  title: 'المشروع الشهري — اشتغل على مشروع حقيقي واتصحح بالدرجة | MEP LAB',
-  description: 'كل شهر مشروع MEP زي اللي بيجي المكتب الفني. تسلّمه، يتصحح بدرجة وملاحظات مكتوبة على كل بند، وأحسن 3 بيتعرضوا على الموقع. أول مشروع ببلاش.'
+  title: 'المشروع الشهري — اختار مسارك واشتغل على مشروع حقيقي | MEP LAB',
+  description: 'كل شهر مشروع MEP حقيقي في المسار اللي تختاره: تصميم حريق، أحمال حرارية، غرفة طلمبات، غرفة ETS، دكت. متابعة وتصحيح بالدرجة، ولو طلع صح بالكامل تاخد خصم 50%. أول مشروع ببلاش.'
 };
 
 const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
@@ -30,20 +30,21 @@ export default async function MonthlyProjectPage() {
   const locale = await getLocale();
   const ar = locale === 'ar';
   const { user } = await getSession();
-  const p = CURRENT;
   const L = (x: { ar: string; en: string }) => (ar ? x.ar : x.en);
-  const total = p.grading.reduce((s, g) => s + g.pts, 0);
-  const month = monthName(p.month, ar);
-
-  const joinMsg = ar
-    ? `السلام عليكم، عايز أشترك في مشروع ${monthName(p.month, true)}. إيميل حسابي على الموقع: `
-    : `Hello, I'd like to join the ${monthName(p.month, false)} project. My site account e-mail: `;
-  const joinHref = PROJECT_CLASSROOM_URL || (WHATSAPP ? `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(joinMsg)}` : 'https://m.me/MEPLAB.EGY');
-  const cta = ar ? `ابدأ مشروع ${month}` : `Start the ${month} project`;
+  const total = 100;
+  const month = monthName(MONTH, ar);
+  const wa = (text: string) => (WHATSAPP ? `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}` : 'https://m.me/MEPLAB.EGY');
+  /** join link: the projects' Classroom when it exists, otherwise WhatsApp with the chosen track in the message */
+  const joinFor = (track?: string) => PROJECT_CLASSROOM_URL || wa(ar
+    ? `السلام عليكم، عايز أشترك في مشروع ${monthName(MONTH, true)}${track ? `، مسار ${track}` : ''}. إيميل حسابي على الموقع: `
+    : `Hello, I'd like to join the ${monthName(MONTH, false)} project${track ? `, ${track} track` : ''}. My site account e-mail: `);
+  const cta = ar ? 'اختار مسارك وابدأ' : 'Pick your track and start';
 
   const faq: [string, string][] = ar
     ? [
         ['لازم أكون مشترك في كورس؟', 'لأ. أي مهندس عنده حساب على الموقع يقدر يشترك، وأول مشروع ببلاش.'],
+        ['أختار أنهي مسار؟', 'اللي ناقصك في شغلك أو اللي عايز تشتغل فيه. كل شهر بتختار مسار واحد، وتقدر تغيّره الشهر اللي بعده.'],
+        ['يعني إيه خصم 50%؟', `لو مشروعك طلع صح بالكامل (${100} من ${100})، الشهر اللي بعده بنص التمن.`],
         ['مين بيصحح؟', 'م/ أحمد طارق بنفسه. كل بند بياخد درجة وملاحظة مكتوبة: إيه الصح، وإيه الغلط، وكان المفروض يتعمل إزاي.'],
         ['مستواي لسه مبتدئ، ينفع؟', 'ينفع. المشروع مكتوب بخطوات واضحة، والملاحظات هي اللي بتعلّمك. المهم تسلّم.'],
         ['أقدر أوقف الاشتراك؟', 'أيوه. الدفع شهر بشهر، ومفيش أي التزام.'],
@@ -51,6 +52,8 @@ export default async function MonthlyProjectPage() {
       ]
     : [
         ['Do I need to be in a course?', 'No. Any engineer with a site account can join, and the first project is free.'],
+        ['Which track do I pick?', 'The one you are missing at work or want to move into. You pick one track a month and can change it the next month.'],
+        ['What is the 50% discount?', 'If your project is fully correct (100 out of 100), your next month is half price.'],
         ['Who grades it?', 'Eng. Ahmed Tarek himself. Every item gets a score and a written note: what is right, what is wrong, and how it should have been done.'],
         ['I am still a beginner. Can I join?', 'Yes. The brief is written step by step, and the notes are what teach you. What matters is that you submit.'],
         ['Can I stop?', 'Yes. You pay month by month, with no commitment.'],
@@ -69,15 +72,14 @@ export default async function MonthlyProjectPage() {
             </h1>
             <p className="mt-5 max-w-2xl text-lg leading-8 text-ink-soft">
               {ar
-                ? 'كل شهر مشروع MEP زي اللي بيوصل المكتب الفني بالظبط. بتشتغل عليه، وتسلّمه، ويرجعلك متصحح بدرجة وملاحظات مكتوبة على كل بند. وأحسن 3 مشاريع بيتعرضوا هنا بأسماء أصحابها.'
-                : 'Every month, an MEP project exactly like the ones a technical office gets. You work on it, submit it, and get it back graded, with written notes on every item. The top 3 are shown here under their authors’ names.'}
+                ? 'عايز مشروع تصميم حريق؟ حساب أحمال حرارية؟ غرفة طلمبات؟ غرفة ETS؟ اختار المسار، واشتغل على مشروع زي اللي بيوصل المكتب الفني بالظبط. معاك متابعة طول الشهر، وفي الآخر تصحيح بالدرجة وملاحظات مكتوبة على كل بند.'
+                : 'A fire design project? Heat loads? A pump room? An ETS room? Pick the track and work on a project exactly like the ones a technical office gets, with follow-up through the month and, at the end, a score and written notes on every item.'}
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <a href={joinHref} target="_blank" rel="noopener" className="btn-red px-6 py-3.5 text-base">{cta}</a>
-              <a href="#brief" className="btn-ghost px-6 py-3.5 text-base">{ar ? 'اقرا المشروع الأول' : 'Read the brief first'}</a>
+              <a href="#tracks" className="btn-red px-6 py-3.5 text-base">{cta}</a>
             </div>
             <p className="mt-4 text-sm text-ink-mute">
-              {ar ? 'أول مشروع ببلاش' : 'First project free'} · {ar ? `وبعده ${MONTHLY_PRICE_EGP} جنيه في الشهر` : `then ${MONTHLY_PRICE_EGP} EGP a month`}
+              {ar ? 'أول مشروع ببلاش' : 'First project free'} · {ar ? `وبعده ${MONTHLY_PRICE_EGP} جنيه في الشهر` : `then ${MONTHLY_PRICE_EGP} EGP a month`} · {ar ? `مشروع صح بالكامل = خصم ${FULL_MARK_DISCOUNT_PCT}%` : `a fully correct project = ${FULL_MARK_DISCOUNT_PCT}% off`}
               {!user && <> · <Link href="/signup" className="underline">{ar ? 'محتاج حساب على الموقع' : 'needs a site account'}</Link></>}
             </p>
           </div>
@@ -87,14 +89,14 @@ export default async function MonthlyProjectPage() {
             <div className="border-b border-line bg-ink px-5 py-3 text-sm font-bold text-white">{ar ? `مشروع ${month}` : `${month} project`}</div>
             <dl className="divide-y divide-line text-[15px]">
               {[
-                [ar ? 'المشروع' : 'Project', L(p.title)],
-                [ar ? 'آخر معاد للتسليم' : 'Due', dayName(p.due, ar)],
-                [ar ? 'البرامج' : 'Software', p.tools.join(' · ')],
-                [ar ? 'التصحيح' : 'Graded out of', `${total}`]
+                [ar ? 'المسارات' : 'Tracks', TRACKS.map((t) => L(t.name)).join(ar ? '، ' : ', ')],
+                [ar ? 'آخر معاد للتسليم' : 'Due', dayName(DUE, ar)],
+                [ar ? 'التصحيح' : 'Graded out of', `${total}`],
+                [ar ? `لو جبت ${total}` : `Score ${total}`, ar ? `خصم ${FULL_MARK_DISCOUNT_PCT}% على الشهر الجاي` : `${FULL_MARK_DISCOUNT_PCT}% off next month`]
               ].map(([k, v]) => (
                 <div key={k} className="grid grid-cols-[8.5rem,1fr] gap-3 px-5 py-3">
                   <dt className="text-ink-mute">{k}</dt>
-                  <dd className="font-bold text-ink">{v}</dd>
+                  <dd className="font-bold leading-7 text-ink">{v}</dd>
                 </div>
               ))}
             </dl>
@@ -108,13 +110,13 @@ export default async function MonthlyProjectPage() {
         <div className="mt-8 grid gap-5 md:grid-cols-3">
           {(ar
             ? [
-                ['مشروع حقيقي', 'مش تمرين على البرنامج. مبنى فعلي بمتطلبات ومعايير ومعاد تسليم، زي ما بيجيلك في الشغل.'],
-                ['تصحيح بالملاحظات', 'درجة على كل بند، وملاحظة مكتوبة بتقولك فين الغلط، وإزاي يتصلح، وليه.'],
+                ['مشروع حقيقي في مسارك', 'مش تمرين على البرنامج. مشروع بمتطلبات وأكواد ومعاد تسليم في التخصص اللي انت اخترته.'],
+                ['متابعة وتصحيح', 'تسأل وانت شغال طول الشهر. وفي الآخر درجة على كل بند، وملاحظة مكتوبة بتقولك فين الغلط وإزاي يتصلح وليه.'],
                 ['شغل يتحط في الـ CV', 'آخر كل شهر عندك مشروع كامل متصحح تقدر تعرضه في الإنترفيو والبورتفوليو.']
               ]
             : [
-                ['A real project', 'Not a software exercise. A real building with requirements, standards and a deadline, as you would get at work.'],
-                ['Graded with notes', 'A score on each item, and a written note on what is wrong, how to fix it and why.'],
+                ['A real project in your track', 'Not a software exercise. A project with requirements, codes and a deadline, in the discipline you picked.'],
+                ['Follow-up and grading', 'Ask as you work through the month. At the end: a score on each item and a written note on what is wrong, how to fix it and why.'],
                 ['Work for your CV', 'Each month ends with a complete, graded project you can show in interviews and in your portfolio.']
               ]
           ).map(([h, d]) => (
@@ -126,60 +128,74 @@ export default async function MonthlyProjectPage() {
         </div>
       </section>
 
-      {/* the brief */}
-      <section id="brief" className="scroll-mt-24 border-y-[1.5px] border-ink bg-paper">
-        <div className="container-x grid gap-10 py-14 lg:grid-cols-[1.35fr,1fr]">
-          <div>
-            <div className="eyebrow">{ar ? `مشروع ${month}` : `${month} project`}</div>
-            <h2 className="h-section">{L(p.title)}</h2>
-            <p className="mt-4 max-w-2xl text-lg leading-8 text-ink-soft">{L(p.brief)}</p>
+      {/* tracks */}
+      <section id="tracks" className="scroll-mt-24 border-y-[1.5px] border-ink bg-paper">
+        <div className="container-x py-14">
+          <div className="eyebrow">{ar ? `مشاريع ${month}` : `${month} projects`}</div>
+          <h2 className="h-section">{ar ? 'انت عايز مشروع في إيه؟' : 'What do you want a project in?'}</h2>
+          <p className="mt-3 max-w-2xl text-lg leading-8 text-ink-soft">{ar ? 'اختار مسار واحد للشهر ده. افتح أي مسار وشوف المطلوب والتسليم والتصحيح قبل ما تبدأ.' : 'Pick one track for this month. Open any track to see the scope, the submission and the grading before you start.'}</p>
 
-            <div className="mt-8 grid gap-8 sm:grid-cols-2">
-              <div>
-                <h3 className="text-lg font-bold text-ink">{ar ? 'المطلوب منك' : 'What you do'}</h3>
-                <ol className="mt-3 space-y-2.5">
-                  {p.scope.map((s, i) => (
-                    <li key={i} className="flex gap-3 leading-7 text-ink-soft">
-                      <span className="w-5 shrink-0 font-bold text-brand-blue">{i + 1}</span>{L(s)}
-                    </li>
-                  ))}
-                </ol>
-              </div>
-              <div>
-                <h3 className="text-lg font-bold text-ink">{ar ? 'هتسلّم' : 'What you submit'}</h3>
-                <ul className="mt-3 space-y-2.5">
-                  {p.deliverables.map((s, i) => (
-                    <li key={i} className="flex gap-3 leading-7 text-ink-soft"><span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ink" />{L(s)}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          <div className="lg:pt-10">
-            <div className="sheet p-6">
-              <h3 className="text-lg font-bold text-ink">{ar ? `بيتصحح إزاي (من ${total})` : `How it is graded (out of ${total})`}</h3>
-              <ul className="mt-4">
-                {p.grading.map((g, i) => (
-                  <li key={i} className="border-t border-line py-3">
-                    <div className="flex items-baseline justify-between gap-4">
-                      <span className="leading-6 text-ink">{L(g)}</span>
-                      <span className="shrink-0 font-bold text-ink" dir="ltr">{g.pts}</span>
+          <div className="mt-8 space-y-3">
+            {TRACKS.map((t, ti) => (
+              <details key={t.id} name="track" open={ti === 0} className="group sheet overflow-hidden open:border-ink">
+                <summary className="flex cursor-pointer list-none items-center gap-4 px-5 py-4 md:px-6">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-[1.5px] border-ink text-sm font-bold text-ink group-open:bg-ink group-open:text-white">{ti + 1}</span>
+                  <span className="flex-1">
+                    <span className="block text-lg font-bold text-ink">{L(t.name)}</span>
+                    <span className="block text-sm text-ink-soft">{L(t.title)}</span>
+                  </span>
+                  <span className="hidden text-sm text-ink-mute sm:block" dir="ltr">{t.tools.join(' · ')}</span>
+                  <span className="text-2xl leading-none text-ink-mute transition-transform group-open:rotate-45">+</span>
+                </summary>
+                <div className="grid gap-8 border-t border-line px-5 py-6 md:px-6 lg:grid-cols-[1.35fr,1fr]">
+                  <div>
+                    <p className="max-w-2xl leading-8 text-ink-soft">{L(t.brief)}</p>
+                    <div className="mt-6 grid gap-8 sm:grid-cols-2">
+                      <div>
+                        <h3 className="font-bold text-ink">{ar ? 'المطلوب منك' : 'What you do'}</h3>
+                        <ol className="mt-3 space-y-2">
+                          {t.scope.map((x, i) => (
+                            <li key={i} className="flex gap-3 leading-7 text-ink-soft"><span className="w-5 shrink-0 font-bold text-brand-blue">{i + 1}</span>{L(x)}</li>
+                          ))}
+                        </ol>
+                      </div>
+                      <div>
+                        <h3 className="font-bold text-ink">{ar ? 'هتسلّم' : 'What you submit'}</h3>
+                        <ul className="mt-3 space-y-2">
+                          {t.deliverables.map((x, i) => (
+                            <li key={i} className="flex gap-3 leading-7 text-ink-soft"><span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ink" />{L(x)}</li>
+                          ))}
+                        </ul>
+                      </div>
                     </div>
-                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full bg-ink" style={{ width: `${(g.pts / total) * 100}%` }} /></div>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-4 text-sm leading-6 text-ink-mute">{ar ? 'المشروع بيرجعلك بالدرجة وملاحظة مكتوبة على كل بند.' : 'Your project comes back with the score and a written note on every item.'}</p>
-            </div>
+                    <a href={joinFor(L(t.name))} target="_blank" rel="noopener" className="btn-red mt-7">{ar ? `ابدأ مسار ${t.name.ar}` : `Start the ${t.name.en} track`}</a>
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-ink">{ar ? `بيتصحح إزاي (من ${total})` : `How it is graded (out of ${total})`}</h3>
+                    <ul className="mt-3">
+                      {t.grading.map((g, i) => (
+                        <li key={i} className="border-t border-line py-2.5">
+                          <div className="flex items-baseline justify-between gap-4">
+                            <span className="leading-6 text-ink">{L(g)}</span>
+                            <span className="shrink-0 font-bold text-ink" dir="ltr">{g.pts}</span>
+                          </div>
+                          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full bg-ink" style={{ width: `${g.pts}%` }} /></div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </details>
+            ))}
           </div>
+          <p className="mt-5 text-sm text-ink-mute">{ar ? `آخر معاد للتسليم في كل المسارات: ${dayName(DUE, true)}.` : `Due date for every track: ${dayName(DUE, false)}.`}</p>
         </div>
       </section>
 
       {/* pricing */}
       <section className="container-x py-14">
         <h2 className="h-section">{ar ? 'الاشتراك' : 'Pricing'}</h2>
-        <div className="mt-8 grid gap-5 md:grid-cols-3">
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           <div className="card border-[1.5px] border-ink p-6">
             <div className="text-sm font-bold text-brand-blue">{ar ? 'أول مشروع' : 'First project'}</div>
             <div className="mt-2 text-3xl font-bold text-ink">{ar ? 'ببلاش' : 'Free'}</div>
@@ -191,9 +207,14 @@ export default async function MonthlyProjectPage() {
             <p className="mt-3 leading-7 text-ink-soft">{ar ? 'تدفع شهر بشهر، وتوقف وقت ما تحب.' : 'Pay month by month and stop whenever you like.'}</p>
           </div>
           <div className="card p-6">
+            <div className="text-sm font-bold text-brand-blue">{ar ? 'مشروع صح بالكامل' : 'A fully correct project'}</div>
+            <div className="mt-2 text-3xl font-bold text-ink">{ar ? `خصم ${FULL_MARK_DISCOUNT_PCT}%` : `${FULL_MARK_DISCOUNT_PCT}% off`}</div>
+            <p className="mt-3 leading-7 text-ink-soft">{ar ? `لو جبت ${total} من ${total}، الشهر اللي بعده بنص التمن.` : `Score ${total} out of ${total} and your next month is half price.`}</p>
+          </div>
+          <div className="card p-6">
             <div className="text-sm font-bold text-brand-blue">{ar ? 'طلبة دبلومة Revit Mechanical' : 'Revit Mechanical diploma students'}</div>
             <div className="mt-2 text-3xl font-bold text-ink">{ar ? `${freeMonthsAr(STUDENT_FREE_MONTHS)} ببلاش` : `${STUDENT_FREE_MONTHS} months free`}</div>
-            <p className="mt-3 leading-7 text-ink-soft">{ar ? 'هدية مع الدبلومة، عشان تطبّق اللي اتعلمته على مشاريع حقيقية.' : 'Included with the diploma, so you apply what you learned on real projects.'}</p>
+            <p className="mt-3 leading-7 text-ink-soft">{ar ? 'مع الدبلومة، عشان تطبّق اللي اتعلمته على مشاريع حقيقية.' : 'Included with the diploma, so you apply what you learned on real projects.'}</p>
           </div>
         </div>
       </section>
@@ -207,20 +228,22 @@ export default async function MonthlyProjectPage() {
               {ar ? (
                 <>
                   <Step n={1} h="اعمل حساب على الموقع" d="لو عندك حساب، اتخطى الخطوة دي." />
-                  <Step n={2} h="ابعتلنا إيميل حسابك" d={`دوس "${cta}" وابعت الإيميل على واتساب.`} />
+                  <Step n={2} h="اختار مسارك" d="افتح المسار اللي عايزه ودوس ابدأ، وابعت إيميل حسابك على واتساب." />
                   <Step n={3} h="ادفع، لو مش أول مشروع" d={`${MONTHLY_PRICE_EGP} جنيه إنستاباي على ${PAY_INSTAPAY} أو فودافون كاش على ${PAY_VODAFONE_CASH}، وابعت صورة التحويل.`} />
-                  <Step n={4} h="سلّم على Google Classroom" d="هيوصلك كود الكلاس، وتسلّم عليه ملفاتك قبل آخر معاد." />
+                  <Step n={4} h="اشتغل واسأل وسلّم" d="هيوصلك كود Google Classroom. تسأل عليه وانت شغال، وتسلّم ملفاتك قبل آخر معاد." />
+                  <Step n={5} h="استلم التصحيح" d={`درجة وملاحظات على كل بند. ولو ${total} من ${total}، الشهر الجاي بخصم ${FULL_MARK_DISCOUNT_PCT}%.`} />
                 </>
               ) : (
                 <>
                   <Step n={1} h="Make a site account" d="Skip this if you already have one." />
-                  <Step n={2} h="Send us your account e-mail" d={`Tap "${cta}" and send the e-mail on WhatsApp.`} />
+                  <Step n={2} h="Pick your track" d="Open the track you want, tap start, and send your account e-mail on WhatsApp." />
                   <Step n={3} h="Pay, unless it is your first project" d={`${MONTHLY_PRICE_EGP} EGP by InstaPay to ${PAY_INSTAPAY} or Vodafone Cash to ${PAY_VODAFONE_CASH}, then send the receipt.`} />
-                  <Step n={4} h="Submit on Google Classroom" d="You get the class code and hand in your files there before the due date." />
+                  <Step n={4} h="Work, ask, submit" d="You get the Google Classroom code. Ask there as you work, and hand in your files before the due date." />
+                  <Step n={5} h="Get your grading" d={`A score and notes on every item. Score ${total} out of ${total} and next month is ${FULL_MARK_DISCOUNT_PCT}% off.`} />
                 </>
               )}
             </ol>
-            <a href={joinHref} target="_blank" rel="noopener" className="btn-red mt-8 px-6 py-3.5 text-base">{cta}</a>
+            <a href="#tracks" className="btn-red mt-8 px-6 py-3.5 text-base">{cta}</a>
           </div>
 
           <div>
@@ -234,7 +257,7 @@ export default async function MonthlyProjectPage() {
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink font-bold text-white">{i + 1}</span>
                       <div className="flex-1">
                         <div className="font-bold text-ink">{w.name}</div>
-                        {w.note && <div className="text-sm text-ink-soft">{w.note}</div>}
+                        {(w.track || w.note) && <div className="text-sm text-ink-soft">{[w.track, w.note].filter(Boolean).join(' · ')}</div>}
                       </div>
                       <span className="font-bold text-ink" dir="ltr">{w.score}/{total}</span>
                     </li>
