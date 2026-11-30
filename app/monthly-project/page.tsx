@@ -3,11 +3,11 @@ import { getLocale } from '@/lib/i18n';
 import { getSession } from '@/lib/auth';
 import { WHATSAPP } from '@/lib/whatsapp';
 import { PAY_INSTAPAY, PAY_VODAFONE_CASH } from '@/lib/pricing';
-import { TRACKS, MONTH, DUE, WINNERS, MONTHLY_PRICE_EGP, STUDENT_FREE_MONTHS, FULL_MARK_DISCOUNT_PCT, PROJECT_CLASSROOM_URL } from '@/lib/data/monthlyProject';
+import { TRACKS, GROUPS, MONTH, DUE, WINNERS, MONTHLY_PRICE_EGP, STUDENT_FREE_MONTHS, FULL_MARK_DISCOUNT_PCT, PROJECT_CLASSROOM_URL } from '@/lib/data/monthlyProject';
 
 export const metadata = {
   title: 'المشروع الشهري — اختار مسارك واشتغل على مشروع حقيقي | MEP LAB',
-  description: 'كل شهر مشروع MEP حقيقي في المسار اللي تختاره: تصميم حريق، أحمال حرارية، غرفة طلمبات، غرفة ETS، دكت. متابعة وتصحيح بالدرجة، ولو طلع صح بالكامل تاخد خصم 50%. أول مشروع ببلاش.'
+  description: 'كل شهر مشروع MEP حقيقي في المسار اللي تختاره: أحمال حرارية، دكت، تهوية جراجات، تضغيط سلالم، غرفة ETS، تصميم حريق، غرفة طلمبات، تغذية مياه، صرف. متابعة وتصحيح بالدرجة، ولو طلع صح بالكامل تاخد خصم 50%. أول مشروع ببلاش.'
 };
 
 const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
@@ -38,6 +38,8 @@ export default async function MonthlyProjectPage() {
   const joinFor = (track?: string) => PROJECT_CLASSROOM_URL || wa(ar
     ? `السلام عليكم، عايز أشترك في مشروع ${monthName(MONTH, true)}${track ? `، مسار ${track}` : ''}. إيميل حسابي على الموقع: `
     : `Hello, I'd like to join the ${monthName(MONTH, false)} project${track ? `, ${track} track` : ''}. My site account e-mail: `);
+  /** numbering follows the order on the page: group by group */
+  const ORDER = GROUPS.flatMap((g) => TRACKS.filter((t) => t.group === g.id).map((t) => t.id));
   const cta = ar ? 'اختار مسارك وابدأ' : 'Pick your track and start';
 
   const faq: [string, string][] = ar
@@ -72,8 +74,8 @@ export default async function MonthlyProjectPage() {
             </h1>
             <p className="mt-5 max-w-2xl text-lg leading-8 text-ink-soft">
               {ar
-                ? 'عايز مشروع تصميم حريق؟ حساب أحمال حرارية؟ غرفة طلمبات؟ غرفة ETS؟ اختار المسار، واشتغل على مشروع زي اللي بيوصل المكتب الفني بالظبط. معاك متابعة طول الشهر، وفي الآخر تصحيح بالدرجة وملاحظات مكتوبة على كل بند.'
-                : 'A fire design project? Heat loads? A pump room? An ETS room? Pick the track and work on a project exactly like the ones a technical office gets, with follow-up through the month and, at the end, a score and written notes on every item.'}
+                ? 'عايز مشروع تصميم حريق؟ حساب أحمال حرارية؟ غرفة طلمبات؟ غرفة ETS؟ تغذية وصرف؟ تهوية جراج؟ اختار المسار، واشتغل على مشروع زي اللي بيوصل المكتب الفني بالظبط. معاك متابعة طول الشهر، وفي الآخر تصحيح بالدرجة وملاحظات مكتوبة على كل بند.'
+                : 'A fire design project? Heat loads? A pump room? An ETS room? Water supply and drainage? Car park ventilation? Pick the track and work on a project exactly like the ones a technical office gets, with follow-up through the month and, at the end, a score and written notes on every item.'}
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <a href="#tracks" className="btn-red px-6 py-3.5 text-base">{cta}</a>
@@ -89,7 +91,7 @@ export default async function MonthlyProjectPage() {
             <div className="border-b border-line bg-ink px-5 py-3 text-sm font-bold text-white">{ar ? `مشروع ${month}` : `${month} project`}</div>
             <dl className="divide-y divide-line text-[15px]">
               {[
-                [ar ? 'المسارات' : 'Tracks', TRACKS.map((t) => L(t.name)).join(ar ? '، ' : ', ')],
+                [ar ? 'المسارات' : 'Tracks', GROUPS.map((g) => `${L(g)} (${TRACKS.filter((t) => t.group === g.id).length})`).join(' · ')],
                 [ar ? 'آخر معاد للتسليم' : 'Due', dayName(DUE, ar)],
                 [ar ? 'التصحيح' : 'Graded out of', `${total}`],
                 [ar ? `لو جبت ${total}` : `Score ${total}`, ar ? `خصم ${FULL_MARK_DISCOUNT_PCT}% على الشهر الجاي` : `${FULL_MARK_DISCOUNT_PCT}% off next month`]
@@ -135,8 +137,11 @@ export default async function MonthlyProjectPage() {
           <h2 className="h-section">{ar ? 'انت عايز مشروع في إيه؟' : 'What do you want a project in?'}</h2>
           <p className="mt-3 max-w-2xl text-lg leading-8 text-ink-soft">{ar ? 'اختار مسار واحد للشهر ده. افتح أي مسار وشوف المطلوب والتسليم والتصحيح قبل ما تبدأ.' : 'Pick one track for this month. Open any track to see the scope, the submission and the grading before you start.'}</p>
 
-          <div className="mt-8 space-y-3">
-            {TRACKS.map((t, ti) => (
+          {GROUPS.map((g) => (
+          <div key={g.id} className="mt-9">
+            <h3 className="mb-3 flex items-center gap-3 text-sm font-bold text-brand-blue"><span>{L(g)}</span><span className="h-px flex-1 bg-line" /></h3>
+            <div className="space-y-3">
+            {TRACKS.map((t, ti) => ({ t, ti })).filter(({ t }) => t.group === g.id).map(({ t }) => { const ti = ORDER.indexOf(t.id); return (
               <details key={t.id} name="track" open={ti === 0} className="group sheet overflow-hidden open:border-ink">
                 <summary className="flex cursor-pointer list-none items-center gap-4 px-5 py-4 md:px-6">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-[1.5px] border-ink text-sm font-bold text-ink group-open:bg-ink group-open:text-white">{ti + 1}</span>
@@ -152,7 +157,7 @@ export default async function MonthlyProjectPage() {
                     <p className="max-w-2xl leading-8 text-ink-soft">{L(t.brief)}</p>
                     <div className="mt-6 grid gap-8 sm:grid-cols-2">
                       <div>
-                        <h3 className="font-bold text-ink">{ar ? 'المطلوب منك' : 'What you do'}</h3>
+                        <h4 className="font-bold text-ink">{ar ? 'المطلوب منك' : 'What you do'}</h4>
                         <ol className="mt-3 space-y-2">
                           {t.scope.map((x, i) => (
                             <li key={i} className="flex gap-3 leading-7 text-ink-soft"><span className="w-5 shrink-0 font-bold text-brand-blue">{i + 1}</span>{L(x)}</li>
@@ -160,7 +165,7 @@ export default async function MonthlyProjectPage() {
                         </ol>
                       </div>
                       <div>
-                        <h3 className="font-bold text-ink">{ar ? 'هتسلّم' : 'What you submit'}</h3>
+                        <h4 className="font-bold text-ink">{ar ? 'هتسلّم' : 'What you submit'}</h4>
                         <ul className="mt-3 space-y-2">
                           {t.deliverables.map((x, i) => (
                             <li key={i} className="flex gap-3 leading-7 text-ink-soft"><span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ink" />{L(x)}</li>
@@ -171,7 +176,7 @@ export default async function MonthlyProjectPage() {
                     <a href={joinFor(L(t.name))} target="_blank" rel="noopener" className="btn-red mt-7">{ar ? `ابدأ مسار ${t.name.ar}` : `Start the ${t.name.en} track`}</a>
                   </div>
                   <div>
-                    <h3 className="font-bold text-ink">{ar ? `بيتصحح إزاي (من ${total})` : `How it is graded (out of ${total})`}</h3>
+                    <h4 className="font-bold text-ink">{ar ? `بيتصحح إزاي (من ${total})` : `How it is graded (out of ${total})`}</h4>
                     <ul className="mt-3">
                       {t.grading.map((g, i) => (
                         <li key={i} className="border-t border-line py-2.5">
@@ -186,9 +191,11 @@ export default async function MonthlyProjectPage() {
                   </div>
                 </div>
               </details>
-            ))}
+            ); })}
+            </div>
           </div>
-          <p className="mt-5 text-sm text-ink-mute">{ar ? `آخر معاد للتسليم في كل المسارات: ${dayName(DUE, true)}.` : `Due date for every track: ${dayName(DUE, false)}.`}</p>
+          ))}
+          <p className="mt-6 text-sm text-ink-mute">{ar ? `آخر معاد للتسليم في كل المسارات: ${dayName(DUE, true)}.` : `Due date for every track: ${dayName(DUE, false)}.`}</p>
         </div>
       </section>
 

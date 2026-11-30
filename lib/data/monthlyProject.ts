@@ -1,6 +1,6 @@
 /**
  * The monthly real project (Hamada, Nov 2026).
- *  - the student picks ONE track each month (fire design, heat loads, pump room, ETS room...)
+ *  - the student picks ONE track each month, grouped by discipline (GROUPS): HVAC, fire fighting, plumbing
  *  - the first project is free for any account holder; after that 200 EGP a month (InstaPay / Vodafone Cash)
  *  - diploma students get free months (STUDENT_FREE_MONTHS)
  *  - follow-up during the month, then grading: score + written notes on each item
@@ -21,8 +21,15 @@ export const MONTH = '2026-12'; // YYYY-MM
 export const DUE = '2026-12-28'; // YYYY-MM-DD
 
 type T2 = { ar: string; en: string };
+export type Group = 'hvac' | 'fire' | 'plumbing';
+export const GROUPS: { id: Group; ar: string; en: string }[] = [
+  { id: 'hvac', ar: 'تكييف وتهوية', en: 'HVAC and ventilation' },
+  { id: 'fire', ar: 'مكافحة حريق', en: 'Fire fighting' },
+  { id: 'plumbing', ar: 'صحي', en: 'Plumbing' }
+];
 export type Track = {
   id: string;
+  group: Group;
   name: T2;      // short track name
   title: T2;     // this month's project in the track
   brief: T2;
@@ -35,6 +42,7 @@ export type Track = {
 export const TRACKS: Track[] = [
   {
     id: 'loads',
+    group: 'hvac',
     name: { ar: 'حساب الأحمال الحرارية', en: 'Heat load calculation' },
     title: { ar: 'أحمال دور مكاتب في الرياض', en: 'Loads for an office floor in Riyadh' },
     brief: {
@@ -64,6 +72,7 @@ export const TRACKS: Track[] = [
   },
   {
     id: 'fire',
+    group: 'fire',
     name: { ar: 'تصميم مكافحة الحريق', en: 'Fire fighting design' },
     title: { ar: 'رشاشات وكباين حريق لدور إداري', en: 'Sprinklers and hose cabinets for an office floor' },
     brief: {
@@ -93,6 +102,7 @@ export const TRACKS: Track[] = [
   },
   {
     id: 'pump-room',
+    group: 'fire',
     name: { ar: 'غرفة الطلمبات', en: 'Pump room' },
     title: { ar: 'غرفة طلمبات حريق كاملة', en: 'A complete fire pump room' },
     brief: {
@@ -122,6 +132,7 @@ export const TRACKS: Track[] = [
   },
   {
     id: 'ets',
+    group: 'hvac',
     name: { ar: 'غرفة الـ ETS', en: 'ETS room' },
     title: { ar: 'غرفة ETS لمبنى على District Cooling', en: 'An ETS room for a district-cooled building' },
     brief: {
@@ -151,6 +162,7 @@ export const TRACKS: Track[] = [
   },
   {
     id: 'duct',
+    group: 'hvac',
     name: { ar: 'تصميم الدكت على Revit', en: 'Duct design in Revit' },
     title: { ar: 'دكت دور مكاتب من الـ CFM لحد الشيت', en: 'Office-floor ductwork, from CFM to sheet' },
     brief: {
@@ -177,8 +189,129 @@ export const TRACKS: Track[] = [
       { ar: 'تنظيم الملفات', en: 'File organisation', pts: 10 }
     ],
     tools: ['Revit', 'Excel']
+  },
+  {
+    id: 'garage',
+    group: 'hvac',
+    name: { ar: 'تهوية الجراجات', en: 'Car park ventilation' },
+    title: { ar: 'تهوية وسحب دخان لجراج بدروم', en: 'Ventilation and smoke extract for a basement car park' },
+    brief: {
+      ar: 'جراج بدروم حوالي 3000 م². هتحسب هواء التهوية العادية وهواء سحب الدخان، وتختار بين Jet fans والدكت، وتوزع المراوح وحساسات الـ CO، وتطلع بلان يتنفذ.',
+      en: 'A basement car park of about 3000 m². Work out the normal ventilation and smoke extract airflows, choose between jet fans and ducted extract, lay out the fans and CO sensors, and issue a plan that can be built.'
+    },
+    scope: [
+      { ar: 'هواء التهوية العادية (ASHRAE 62.1 أو ACH) وهواء سحب الدخان', en: 'Normal ventilation airflow (ASHRAE 62.1 or ACH) and smoke extract airflow' },
+      { ar: 'اختيار النظام: Jet fans ولا دكت، والسبب', en: 'System choice: jet fans or ducted, and why' },
+      { ar: 'مراوح السحب والـ Fresh air: التصرف والضغط ودرجة تحمل الحرارة', en: 'Extract and fresh air fans: flow, pressure and temperature rating' },
+      { ar: 'توزيع حساسات الـ CO وفلسفة التشغيل (عادي / CO عالي / حريق)', en: 'CO sensor layout and control philosophy (normal / high CO / fire)' },
+      { ar: 'بلان الجراج على Revit بالمراوح والـ Shafts والفتحات', en: 'Car park plan in Revit with fans, shafts and openings' }
+    ],
+    deliverables: [
+      { ar: 'حسابات التهوية وسحب الدخان', en: 'Ventilation and smoke extract calculations' },
+      { ar: 'بلان تهوية الجراج (PDF)', en: 'Car park ventilation plan (PDF)' },
+      { ar: 'جدول المراوح وملف الـ RVT', en: 'Fan schedule and the RVT file' }
+    ],
+    grading: [
+      { ar: 'حسابات الهواء (عادي ودخان)', en: 'Airflow calculations (normal and smoke)', pts: 30 },
+      { ar: 'اختيار النظام والمراوح', en: 'System and fan selection', pts: 25 },
+      { ar: 'توزيع المراوح ومسار الهواء', en: 'Fan layout and air path', pts: 20 },
+      { ar: 'حساسات الـ CO وفلسفة التشغيل', en: 'CO sensors and control philosophy', pts: 15 },
+      { ar: 'وضوح اللوحة', en: 'Drawing clarity', pts: 10 }
+    ],
+    tools: ['Revit', 'Excel']
+  },
+  {
+    id: 'stair',
+    group: 'hvac',
+    name: { ar: 'تضغيط السلالم', en: 'Stair pressurization' },
+    title: { ar: 'تضغيط سلم هروب لبرج 12 دور', en: 'Pressurizing an escape stair in a 12-storey tower' },
+    brief: {
+      ar: 'برج 12 دور وسلم الهروب محتاج تضغيط. هتحسب الهواء المطلوب من تسريب الأبواب والأبواب المفتوحة حسب NFPA 92، وتختار المروحة، وتوزع فتحات الحقن، وتحل الضغط الزايد.',
+      en: 'A 12-storey tower whose escape stair needs pressurizing. Work out the airflow from door leakage and open doors per NFPA 92, select the fan, place the injection points and handle over-pressure.'
+    },
+    scope: [
+      { ar: 'فرق الضغط التصميمي وأقصى قوة لفتح الباب حسب NFPA 92', en: 'Design pressure difference and maximum door-opening force per NFPA 92' },
+      { ar: 'حساب الهواء: تسريب الأبواب المقفولة + الأبواب المفتوحة', en: 'Airflow: leakage through closed doors plus open doors' },
+      { ar: 'اختيار المروحة: التصرف والضغط، ومكانها ومأخذ الهواء', en: 'Fan selection: flow and pressure, its location and air intake' },
+      { ar: 'توزيع فتحات الحقن على الأدوار ومقاس الـ Shaft', en: 'Injection points over the floors and the shaft size' },
+      { ar: 'حل الضغط الزايد: Relief damper أو VFD بحساس ضغط', en: 'Over-pressure relief: relief damper or VFD with a pressure sensor' }
+    ],
+    deliverables: [
+      { ar: 'حسابات التضغيط', en: 'Pressurization calculations' },
+      { ar: 'Riser diagram للنظام', en: 'System riser diagram' },
+      { ar: 'بلان السطح والدور المتكرر (PDF)', en: 'Roof and typical floor plans (PDF)' }
+    ],
+    grading: [
+      { ar: 'معايير التصميم حسب NFPA 92', en: 'Design criteria per NFPA 92', pts: 20 },
+      { ar: 'حساب الهواء', en: 'Airflow calculation', pts: 35 },
+      { ar: 'اختيار المروحة والـ Shaft', en: 'Fan and shaft selection', pts: 20 },
+      { ar: 'فتحات الحقن وحل الضغط الزايد', en: 'Injection points and over-pressure relief', pts: 15 },
+      { ar: 'وضوح الـ Riser واللوحات', en: 'Riser and drawing clarity', pts: 10 }
+    ],
+    tools: ['Excel', 'Revit / AutoCAD']
+  },
+  {
+    id: 'ws',
+    group: 'plumbing',
+    name: { ar: 'تغذية المياه (Water Supply)', en: 'Water supply' },
+    title: { ar: 'تغذية مياه لعمارة سكنية 8 أدوار', en: 'Water supply for an 8-storey residential building' },
+    brief: {
+      ar: 'عمارة سكنية 8 أدوار، 4 شقق في الدور. هتحسب الاستهلاك اليومي وحجم الخزانات، وتطلع التصرف من الـ Fixture units، وتقسّم المواسير، وتختار طلمبات الرفع والسخانات.',
+      en: 'An 8-storey residential building with 4 flats per floor. Work out the daily demand and tank sizes, get the flow from fixture units, size the pipes, and select the booster pumps and water heaters.'
+    },
+    scope: [
+      { ar: 'الاستهلاك اليومي وحجم الخزان الأرضي والعلوي', en: 'Daily demand and the ground and roof tank volumes' },
+      { ar: 'الـ Fixture units والتصرف المحتمل لكل Riser وفرع', en: 'Fixture units and probable flow for each riser and branch' },
+      { ar: 'مقاسات المواسير بحدود السرعة وفقد الضغط', en: 'Pipe sizes within velocity and pressure-loss limits' },
+      { ar: 'طلمبات الرفع: التصرف والـ Head، والضغط عند أبعد Fixture', en: 'Booster pumps: flow and head, and pressure at the most remote fixture' },
+      { ar: 'المياه الساخنة: نوع وسعة السخانات، وموديل Revit لدور متكرر', en: 'Hot water: heater type and capacity, and a Revit model of a typical floor' }
+    ],
+    deliverables: [
+      { ar: 'حسابات التغذية والخزانات والطلمبات', en: 'Supply, tank and pump calculations' },
+      { ar: 'Riser diagram للتغذية', en: 'Water supply riser diagram' },
+      { ar: 'بلان دور متكرر (PDF) وملف الـ RVT', en: 'Typical floor plan (PDF) and the RVT file' }
+    ],
+    grading: [
+      { ar: 'الاستهلاك وحجم الخزانات', en: 'Demand and tank sizing', pts: 20 },
+      { ar: 'الـ Fixture units ومقاسات المواسير', en: 'Fixture units and pipe sizes', pts: 30 },
+      { ar: 'اختيار الطلمبات والضغوط', en: 'Pump selection and pressures', pts: 25 },
+      { ar: 'المياه الساخنة', en: 'Hot water', pts: 10 },
+      { ar: 'الـ Riser والموديل واللوحة', en: 'Riser, model and drawing', pts: 15 }
+    ],
+    tools: ['Revit', 'Excel']
+  },
+  {
+    id: 'dr',
+    group: 'plumbing',
+    name: { ar: 'الصرف (Drainage)', en: 'Drainage' },
+    title: { ar: 'صرف وتهوية لعمارة سكنية 8 أدوار', en: 'Drainage and venting for an 8-storey residential building' },
+    brief: {
+      ar: 'نفس العمارة السكنية. هتصمم صرف الحمامات والمطابخ: الأعمدة والفروع والتهوية والميول، وصرف المطر، وتوصّل لغرف التفتيش برا المبنى.',
+      en: 'The same residential building. Design the bathroom and kitchen drainage: stacks, branches, vents and slopes, plus rainwater, and connect to the inspection chambers outside.'
+    },
+    scope: [
+      { ar: 'الـ Drainage fixture units ومقاسات الفروع والأعمدة', en: 'Drainage fixture units and the branch and stack sizes' },
+      { ar: 'نظام التهوية ومقاسات الـ Vents', en: 'The venting system and vent sizes' },
+      { ar: 'الميول وأماكن الـ Cleanouts والـ Floor drains', en: 'Slopes, cleanouts and floor drains' },
+      { ar: 'صرف مطر السطح: عدد ومقاس الـ Roof drains', en: 'Roof rainwater: number and size of roof drains' },
+      { ar: 'موديل Revit بالميول، وغرف التفتيش والمناسيب (Invert levels)', en: 'A Revit model with slopes, and inspection chambers with invert levels' }
+    ],
+    deliverables: [
+      { ar: 'حسابات الصرف وصرف المطر', en: 'Drainage and rainwater calculations' },
+      { ar: 'Riser diagram للصرف والتهوية', en: 'Drainage and vent riser diagram' },
+      { ar: 'بلان دور متكرر وبلان الأرضي بغرف التفتيش (PDF) وملف الـ RVT', en: 'Typical floor plan and ground floor plan with chambers (PDF), and the RVT file' }
+    ],
+    grading: [
+      { ar: 'مقاسات الفروع والأعمدة', en: 'Branch and stack sizes', pts: 25 },
+      { ar: 'التهوية', en: 'Venting', pts: 20 },
+      { ar: 'الميول والـ Cleanouts والمناسيب', en: 'Slopes, cleanouts and invert levels', pts: 25 },
+      { ar: 'صرف المطر', en: 'Rainwater', pts: 15 },
+      { ar: 'الموديل واللوحة', en: 'Model and drawing', pts: 15 }
+    ],
+    tools: ['Revit', 'Excel']
   }
 ];
+
 
 /** last month's top 3 — empty until the first month is graded */
 export const WINNERS: { month: string; items: { name: string; track?: string; score: number; note?: string }[] } = {
