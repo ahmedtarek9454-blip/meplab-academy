@@ -2,8 +2,8 @@ import { getLocale } from '@/lib/i18n';
 import GeneralNotes from '@/components/GeneralNotes';
 
 export const metadata = {
-  title: 'General Notes جاهزة للوحات — HVAC وحريق وصحي | MEP LAB',
-  description: 'اختار السيستم ونوع المشروع والكود (سعودي، مصري، NFPA/ASHRAE) ونزّل الـ General Notes بتاعة اللوحة Word أو PDF أو DXF ببلاش.'
+  title: 'General Notes جاهزة للوحات — تكييف وحريق وصحي وكهرباء وغازات طبية | MEP LAB',
+  description: 'اختار السيستم، داخلي أو خارجي، نوع المشروع والكود (سعودي، مصري، دولي) ونزّل الـ General Notes بتاعة اللوحة Word أو PDF أو DXF ببلاش.'
 };
 
 export default async function GeneralNotesPage() {
@@ -17,8 +17,8 @@ export default async function GeneralNotesPage() {
           <h1 className="display max-w-3xl text-[2.2rem] leading-tight md:text-[3.2rem]">{ar ? 'الـ General Notes بتاعة اللوحة في دقيقة' : 'Your drawing\'s general notes in a minute'}</h1>
           <p className="mt-4 max-w-2xl text-lg leading-8 text-ink-soft">
             {ar
-              ? 'اختار السيستم ونوع المشروع والكود، وهتطلعلك النوتس مترقمة ومتقسمة: عام، الأكواد والمواصفات، ومتطلبات نوع المشروع. نزّلها Word أو PDF، أو DXF للأوتوكاد، وحطها على اللوحة.'
-              : 'Pick the system, project type and code, and get numbered notes in sections: general, codes and standards, and the project type\'s requirements. Download as Word, PDF or DXF for AutoCAD and put them on the drawing.'}
+              ? 'اختار السيستم (تكييف، حريق، تغذية، صرف، كوندنسيت، كهرباء، غازات طبية)، وداخلي ولا خارجي، ونوع المشروع والكود. هتطلعلك النوتس مترقمة ومتقسمة: عام، الأكواد والمواصفات، ومتطلبات نوع المشروع. نزّلها Word أو PDF، أو DXF للأوتوكاد، وحطها على اللوحة.'
+              : 'Pick the system (HVAC, fire, water supply, drainage, condensate, electrical, medical gases), internal or external works, the project type and the code, and get numbered notes in sections: general, codes and standards, and the project type\'s requirements. Download as Word, PDF or DXF for AutoCAD and put them on the drawing.'}
           </p>
         </div>
       </section>

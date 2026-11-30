@@ -1,19 +1,30 @@
 /**
- * General Notes generator (Hamada approved, Nov 2026): the engineer picks the system, the project type and the code,
+ * General Notes generator (Hamada approved, Nov 2026): the engineer picks the system (HVAC, fire, water supply, drainage, condensate, electrical, medical gases),
+ * internal or external works, the project type and the code,
  * and downloads the drawing's general notes as Word. Notes are in English, as they go on the drawings.
  *
  * Built from: a base set per system + the code's references and code-specific notes + notes for the project type.
  * Values are typical defaults; the engineer must check them against the project specification.
  */
 
-export type Sys = 'hvac' | 'fire' | 'plumbing';
+type OldSys = 'hvac' | 'fire' | 'plumbing';
+export type Sys = 'hvac' | 'fire' | 'ws' | 'drainage' | 'condensate' | 'elec' | 'medgas';
+export type Scope = 'internal' | 'external';
 export type PType = 'residential' | 'office' | 'mall' | 'hospital' | 'hotel' | 'warehouse';
 export type Code = 'sbc' | 'ecp' | 'intl';
 
 export const SYSTEMS: { id: Sys; ar: string; en: string }[] = [
   { id: 'hvac', ar: 'تكييف وتهوية (HVAC)', en: 'HVAC' },
   { id: 'fire', ar: 'مكافحة حريق', en: 'Fire fighting' },
-  { id: 'plumbing', ar: 'صحي (Plumbing & Drainage)', en: 'Plumbing & drainage' }
+  { id: 'ws', ar: 'تغذية مياه (Water Supply)', en: 'Water supply' },
+  { id: 'drainage', ar: 'صرف (Drainage)', en: 'Drainage' },
+  { id: 'condensate', ar: 'صرف التكييف (Condensate)', en: 'Condensate drain' },
+  { id: 'elec', ar: 'كهرباء', en: 'Electrical' },
+  { id: 'medgas', ar: 'غازات طبية', en: 'Medical gases' }
+];
+export const SCOPES: { id: Scope; ar: string; en: string }[] = [
+  { id: 'internal', ar: 'داخلي (جوه المبنى)', en: 'Internal (inside the building)' },
+  { id: 'external', ar: 'خارجي (الموقع العام والشبكات)', en: 'External (site and networks)' }
 ];
 export const TYPES: { id: PType; ar: string; en: string }[] = [
   { id: 'residential', ar: 'سكني', en: 'Residential' },
@@ -26,10 +37,10 @@ export const TYPES: { id: PType; ar: string; en: string }[] = [
 export const CODES: { id: Code; ar: string; en: string }[] = [
   { id: 'sbc', ar: 'الكود السعودي (SBC)', en: 'Saudi Building Code (SBC)' },
   { id: 'ecp', ar: 'الكود المصري', en: 'Egyptian Code' },
-  { id: 'intl', ar: 'دولي (NFPA / ASHRAE / IPC)', en: 'International (NFPA / ASHRAE / IPC)' }
+  { id: 'intl', ar: 'دولي (NFPA / ASHRAE / IPC / IEC)', en: 'International (NFPA / ASHRAE / IPC / IEC)' }
 ];
 
-const REFS: Record<Sys, Record<Code, string[]>> = {
+const REFS: Record<OldSys, Record<Code, string[]>> = {
   hvac: {
     sbc: ['SBC 501 Saudi Mechanical Code', 'SBC 601 / 602 Saudi Energy Conservation Code', 'SBC 801 Saudi Fire Code (smoke control and fire dampers)', 'ASHRAE 62.1 Ventilation for Acceptable Indoor Air Quality', 'SMACNA HVAC Duct Construction Standards'],
     ecp: ['Egyptian Code for Air Conditioning and Refrigeration', 'Egyptian Code for Energy Efficiency in Buildings', 'Egyptian Fire Protection Code (smoke control and fire dampers)', 'ASHRAE 62.1 Ventilation for Acceptable Indoor Air Quality', 'SMACNA HVAC Duct Construction Standards'],
@@ -47,7 +58,7 @@ const REFS: Record<Sys, Record<Code, string[]>> = {
   }
 };
 
-const BASE: Record<Sys, string[]> = {
+const BASE: Record<OldSys, string[]> = {
   hvac: [
     'All dimensions are in millimetres and all levels in metres unless noted otherwise.',
     'Do not scale from drawings. Verify all dimensions and levels on site before fabrication.',
@@ -82,7 +93,7 @@ const BASE: Record<Sys, string[]> = {
     'Provide auxiliary drains at all trapped sections of piping.',
     'All supervisory and flow devices shall be connected to the fire alarm system. Coordinate with the electrical / fire alarm contractor.',
     'Fire pump set (electric, diesel and jockey) shall be per NFPA 20, with its controllers, test header and flow meter.',
-    'Fire department connection shall be located on the building façade facing the access road, at a location approved by the civil defense.',
+    'Fire department connection shall be located on the building facade facing the access road, at a location approved by the civil defense.',
     'Fire-rated penetrations shall be sealed with an approved firestop system matching the rating of the wall or floor.',
     'All piping shall be hydrostatically tested at 13.8 bar (200 psi) for 2 hours, or at 3.5 bar above the maximum working pressure where that is greater.',
     'Pipes shall be painted red or identified with red bands and flow-direction labels per the specification.',
@@ -108,7 +119,7 @@ const BASE: Record<Sys, string[]> = {
   ]
 };
 
-const BY_CODE: Record<Sys, Record<Code, string[]>> = {
+const BY_CODE: Record<OldSys, Record<Code, string[]>> = {
   hvac: {
     sbc: ['Outdoor-air rates and exhaust rates shall be per SBC 501 and ASHRAE 62.1.', 'Equipment efficiency (EER / COP / IPLV) shall meet the minimum values of the Saudi Energy Conservation Code and SASO requirements.', 'Smoke control and smoke exhaust systems shall be per SBC 801 and approved by the Civil Defense.'],
     ecp: ['Outdoor-air rates and exhaust rates shall be per the Egyptian Code for Air Conditioning and ASHRAE 62.1.', 'Equipment efficiency shall meet the Egyptian energy efficiency code and labelling requirements.', 'Smoke control systems shall be per the Egyptian Fire Protection Code and approved by the Civil Protection Authority.'],
@@ -126,7 +137,7 @@ const BY_CODE: Record<Sys, Record<Code, string[]>> = {
   }
 };
 
-const BY_TYPE: Record<Sys, Partial<Record<PType, string[]>>> = {
+const BY_TYPE: Record<OldSys, Partial<Record<PType, string[]>>> = {
   hvac: {
     residential: ['Kitchens and toilets shall be provided with mechanical exhaust. Toilet exhaust fans shall be ducted to outside.', 'Split / VRF indoor units shall have condensate drains connected to the nearest floor drain or drain line, not to rainwater pipes.'],
     office: ['Meeting rooms and high-occupancy areas shall be provided with demand-controlled ventilation where shown.', 'Server / IT rooms shall be provided with dedicated 24/7 cooling with N+1 redundancy where shown.'],
@@ -153,12 +164,303 @@ const BY_TYPE: Record<Sys, Partial<Record<PType, string[]>>> = {
   }
 };
 
-export function buildNotes(sys: Sys, type: PType, code: Code) {
+const DIMS = 'All dimensions are in millimetres and all levels in metres unless noted otherwise.';
+const COORD = 'Drawings are diagrammatic. Coordinate the routing with architectural, structural and other MEP services before installation.';
+const SUBMIT = 'Shop drawings and material submittals shall be approved by the engineer before ordering or installation.';
+const SLEEVES = 'Provide pipe sleeves where pipes pass through walls and slabs. Seal fire-rated penetrations with an approved firestop system.';
+const EXIST = 'Before excavation, locate and protect all existing underground services. Hand-dig trial pits where services are expected.';
+const ASBUILT = 'Record the as-built routes, levels and depths of all buried services before backfilling and submit as-built drawings.';
+
+/** notes for work inside the building */
+const INTERNAL: Record<Sys, string[]> = {
+  hvac: BASE.hvac,
+  fire: BASE.fire,
+  ws: [
+    DIMS, COORD,
+    'Cold and hot water pipes shall be PPR PN20 (or as specified). Hot water and hot water return pipes shall be insulated per the specification.',
+    'Pipe sizes are based on fixture units and a maximum velocity of 2.0 m/s. Do not reduce sizes without the engineer\'s approval.',
+    'Provide an isolating valve on every riser, on every branch serving a group of fixtures and at each fixture connection.',
+    'Provide pressure reducing valves where the static pressure at fixtures exceeds 5.5 bar.',
+    'Provide water hammer arrestors at quick-closing valves and at the ends of long branches.',
+    'Provide backflow prevention at every connection that presents a cross-connection risk (hose bibbs, irrigation, equipment make-up).',
+    'Hot water shall be stored at not less than 60°C. Provide thermostatic mixing valves where the outlet temperature must be limited.',
+    'Provide automatic air vents at the high points of risers and drain valves at the low points.',
+    'Pipes shall be supported at the spacing recommended by the manufacturer, with allowance for thermal expansion of hot water pipes.',
+    SLEEVES,
+    'Water pipes shall not be routed above electrical panels, switchgear or transformer rooms.',
+    'Piping shall be pressure tested at 1.5 times the working pressure (minimum 10 bar) for 2 hours with no pressure drop, before concealment.',
+    'The complete system shall be flushed and disinfected before handover per the specification, and water samples tested.',
+    'Pipes shall be identified by colour bands and flow-direction labels per the specification.',
+    SUBMIT
+  ],
+  drainage: [
+    DIMS, COORD,
+    'Soil, waste and vent pipes shall be uPVC (DWV) per the specification, with solvent-cemented joints.',
+    'Minimum slope of horizontal drainage pipes: 2% for pipes 65 mm and smaller, and 1% for pipes 80 mm to 150 mm, unless noted otherwise.',
+    'Changes of direction shall be made with 45° bends and Y-branches. 90° short-radius bends and T-branches shall not be used on horizontal drains.',
+    'Provide cleanouts at the base of every stack, at every change of direction greater than 45°, and at intervals not exceeding 15 m on horizontal runs.',
+    'Every fixture shall be trapped and vented. Trap seal depth shall be not less than 50 mm.',
+    'Vent pipes shall terminate at least 300 mm above the roof and 3 m away from any air intake or openable window.',
+    'Floor drains shall be provided with trap primers or deep-seal traps where they are not used regularly.',
+    'Soil and waste stacks shall be separate where shown, and connected only at the manhole or as shown on the riser diagram.',
+    'Drainage pipes shall not be routed above electrical rooms, food preparation areas or operating rooms.',
+    'Provide expansion joints on uPVC stacks at every floor, and firestop collars at fire-rated slabs and walls.',
+    SLEEVES,
+    'Roof drains and rainwater pipes shall be separate from the soil and waste system.',
+    'Drainage pipes shall be tested with a water head of 3 m (or by air test) for 15 minutes with no leakage, before concealment.',
+    SUBMIT
+  ],
+  condensate: [
+    DIMS, COORD,
+    'Condensate drain pipes shall be uPVC (or as specified), with solvent-cemented joints.',
+    'Condensate pipes shall be insulated with closed-cell elastomeric insulation, minimum 13 mm thick, to prevent sweating.',
+    'Minimum slope of condensate pipes is 1% in the direction of flow. Pipes shall not sag between supports.',
+    'Minimum pipe size is 25 mm for a single unit. Common headers shall be sized for the number of units connected, as shown.',
+    'Provide a trap at every air-handling unit and fan coil unit, with a seal depth suited to the fan static pressure.',
+    'Provide a cleanout at the upstream end of every header and at every change of direction.',
+    'Condensate shall discharge to the nearest floor drain or drainage stack through an air gap. Direct connection to soil or waste pipes is not allowed.',
+    'Where gravity drainage is not possible, provide a condensate pump with a high-level switch interlocked to stop the unit.',
+    'Units installed above ceilings shall be provided with a secondary drain pan, or a float switch that stops the unit on high level.',
+    'Condensate pipes shall not be routed above electrical panels.',
+    'Every condensate line shall be tested by pouring water into the drain pan and checking for free flow and leaks, before the ceiling is closed.',
+    SUBMIT
+  ],
+  elec: [
+    DIMS,
+    'Drawings are diagrammatic. Coordinate the exact position of outlets, luminaires and equipment with architectural, interior and MEP drawings before installation.',
+    'All wiring shall be copper conductors, PVC insulated (or LSZH where specified), drawn in concealed conduits or laid on cable trays as shown.',
+    'Minimum conductor size is 1.5 mm2 for lighting circuits and 2.5 mm2 for socket circuits, unless a larger size is shown or required by the authority.',
+    'Every circuit shall include a separate protective earth conductor. Conduits and trays shall not be used as the only earth path.',
+    'Socket outlets and all circuits in wet areas shall be protected by 30 mA residual current devices.',
+    'Mounting heights to centre from finished floor, unless noted: switches 1.20 m, socket outlets 0.40 m, worktop sockets 1.10 m, distribution boards 1.80 m to top.',
+    'Power, lighting, low-current and fire alarm circuits shall be run in separate conduits and trunking compartments.',
+    'Cables for fire alarm, emergency lighting and life-safety equipment shall be fire-rated as specified.',
+    'Voltage drop from the main board to the farthest point shall stay within the limit of the code.',
+    'Distribution boards shall be labelled, with a typed circuit schedule fixed inside the door, and with 20% spare ways.',
+    'All exposed metalwork, cable trays, pipes and equipment frames shall be bonded to the earthing system.',
+    'Equipment in wet areas shall be minimum IP44. Maintain the bathroom zones of the code for outlets and switches.',
+    'Emergency and exit luminaires shall be provided along all escape routes, with the battery duration required by the code.',
+    'Fire-rated penetrations shall be sealed with an approved firestop system.',
+    'The installation shall be tested for continuity, insulation resistance, earth fault loop impedance and RCD operation, and test certificates submitted before energising.',
+    SUBMIT
+  ],
+  medgas: [
+    DIMS, COORD,
+    'Medical gas pipes shall be seamless, degreased, medical-grade copper tubes, delivered capped and marked by the manufacturer.',
+    'Joints shall be brazed with a silver brazing alloy without flux, with a continuous purge of oil-free dry nitrogen inside the pipe.',
+    'Pipes and fittings shall be kept capped and clean at all times. Any pipe found open or contaminated shall be rejected.',
+    'Provide a zone valve box for each department or zone, in an accessible position in the corridor, with a pressure gauge for each gas.',
+    'Provide area alarm panels at the nurse stations and a master alarm panel at a continuously attended location, as shown.',
+    'Terminal units shall be gas-specific and non-interchangeable, of the standard shown, mounted at 1.40 m to centre unless noted otherwise.',
+    'Pipes shall be identified with the gas name, colour code and flow direction at intervals not exceeding 6 m, at every valve and on both sides of walls.',
+    'Medical gas pipes shall be supported with copper-compatible supports at the spacing required by the standard, and separated from electrical services.',
+    'Pipes passing through walls and slabs shall be sleeved. Seal fire-rated penetrations with an approved firestop system.',
+    'Medical vacuum and anaesthetic gas scavenging pipes shall be sized as shown and terminated outside away from air intakes.',
+    'Each section shall be pressure tested at 1.5 times the working pressure (not less than 10 bar for pressure gases), followed by a 24-hour standing pressure test.',
+    'Cross-connection, flow, pressure drop, alarm, purity and gas identity tests shall be carried out on the complete system.',
+    'The system shall be verified and certified by an approved independent verifier before use on patients.',
+    SUBMIT
+  ]
+};
+
+/** notes for external works: site networks, buried services, outdoor plant */
+const EXTERNAL: Record<Sys, string[]> = {
+  hvac: [
+    DIMS,
+    'Coordinate the position of outdoor equipment with structural drawings for plinths, loads and roof waterproofing.',
+    'Outdoor units, chillers and air-handling units shall be installed on concrete plinths with vibration isolators, with the maintenance and airflow clearances of the manufacturer.',
+    'External ductwork shall be weatherproof: sealed joints, insulation protected by aluminium cladding, and tops sloped to shed water.',
+    'External pipe insulation shall be protected by aluminium cladding or a UV-resistant finish, with joints sealed against water.',
+    'Buried chilled water pipes shall be factory pre-insulated with an HDPE jacket, laid on a sand bed with warning tape above.',
+    'Provide expansion loops or compensators on external pipe runs as shown.',
+    'Louvres and outdoor air intakes shall have bird screens, and be at least 3 m from exhaust outlets and plumbing vents.',
+    'Roof penetrations shall be made with curbs and flashed and sealed by the waterproofing contractor.',
+    'Equipment on roofs shall be bonded to the lightning protection and earthing system.',
+    'Condensate and drain connections from outdoor equipment shall be piped to the nearest roof drain.',
+    SUBMIT
+  ],
+  fire: [
+    DIMS, EXIST,
+    'The underground fire main shall be installed per NFPA 24, with pipes and fittings listed for fire service (ductile iron or HDPE as specified).',
+    'Minimum cover over the fire main is 0.80 m, and 0.90 m under roads and driveways.',
+    'Pipes shall be laid on a 150 mm sand bed, surrounded with sand, and marked with warning tape 300 mm above the pipe.',
+    'Provide concrete thrust blocks or restrained joints at every bend, tee, end cap and hydrant.',
+    'Fire hydrants shall be located as shown, not less than 12 m from the building where space allows, with outlets facing the road.',
+    'Provide an isolating valve on every hydrant branch, and sectional valves on the ring main as shown, with post indicators or valve chambers.',
+    'The fire department connection shall be on the street side of the building, visible and accessible to the fire service.',
+    'The underground main shall be flushed at the flow rate required by NFPA 24 before connection to the building systems.',
+    'The underground main shall be hydrostatically tested at 13.8 bar, or 3.5 bar above the working pressure where greater, for 2 hours.',
+    ASBUILT, SUBMIT
+  ],
+  ws: [
+    DIMS, EXIST,
+    'External water pipes shall be HDPE PE100 PN16 (or ductile iron as specified), suitable for potable water.',
+    'Minimum cover over water pipes is 0.90 m, and 1.00 m under roads.',
+    'Pipes shall be laid on a 150 mm sand bed, surrounded with sand, and marked with blue warning tape 300 mm above the pipe.',
+    'Water pipes shall be laid at least 3.0 m horizontally from sewers. Where they cross, the water pipe shall be above the sewer with at least 0.50 m clear.',
+    'Provide concrete thrust blocks at every bend, tee and end cap on pressure pipes.',
+    'Isolating valves, air valves and washouts shall be installed in chambers with heavy-duty covers, as shown.',
+    'Provide a water meter and backflow preventer at the connection to the public network, per the water authority.',
+    'A tracer wire shall be laid with non-metallic pipes.',
+    'The network shall be pressure tested at 1.5 times the working pressure for 2 hours, then flushed and disinfected before use.',
+    'Connection to the public network shall be made only with the approval of the water authority.',
+    ASBUILT, SUBMIT
+  ],
+  drainage: [
+    DIMS, EXIST,
+    'External sewer pipes shall be uPVC SN8 (or as specified), with rubber ring joints.',
+    'Pipes shall be laid to the gradients and invert levels shown, giving a self-cleansing velocity of not less than 0.75 m/s.',
+    'Pipes shall be laid on granular bedding and surround per the specification. Pipes with less than 0.90 m cover under roads shall be encased in concrete.',
+    'Provide manholes at every junction, change of direction, change of gradient or size, and at spacing not exceeding 30 m.',
+    'Manhole covers shall be class D400 in roads and B125 in pedestrian and landscaped areas.',
+    'Verify the invert level of the existing public sewer on site before starting any pipe laying, and report any difference to the engineer.',
+    'Kitchen drains shall pass through a grease interceptor, and car park drains through an oil and sand interceptor, before the last manhole.',
+    'Storm water shall not be connected to the foul sewer.',
+    'Sewers shall be tested by water or air test, and manholes tested for watertightness, before backfilling.',
+    'Connection to the public sewer shall be made only with the approval of the sewerage authority.',
+    ASBUILT, SUBMIT
+  ],
+  condensate: [
+    DIMS,
+    'Condensate from outdoor and roof-mounted units shall be piped to the nearest roof drain or rainwater outlet. It shall not discharge onto walkways, facades or neighbouring property.',
+    'External condensate pipes shall be UV-resistant or painted, and fixed to walls with brackets at the spacing of the manufacturer.',
+    'Minimum slope of condensate pipes is 1% in the direction of flow.',
+    'Where condensate is collected for reuse, pipe it to the collection tank shown, with an overflow to the storm drain.',
+    'Vertical condensate drops on facades shall be coordinated with the architect and concealed where shown.',
+    'Provide a trap at each unit as required by the manufacturer.',
+    SUBMIT
+  ],
+  elec: [
+    DIMS, EXIST,
+    'Low voltage cables shall be buried at a depth of not less than 0.80 m, and medium voltage cables at not less than 1.00 m, to the top of the cable.',
+    'Buried cables shall be laid on a 100 mm sand bed, covered with sand and cable protection tiles, with yellow warning tape 300 mm above.',
+    'Cables crossing roads shall be drawn in uPVC ducts encased in concrete, with at least 25% spare ducts.',
+    'Provide handholes or manholes at every change of direction, at road crossings and at spacing suitable for cable pulling.',
+    'Keep at least 300 mm between power cables and other services, and separate power from low-current cables.',
+    'External luminaires, junction boxes and equipment shall be minimum IP65, corrosion-resistant and suitable for the site ambient temperature.',
+    'Lighting poles shall be installed on concrete foundations with anchor bolts, each with a fused cut-out and an earth connection.',
+    'Provide earth pits with inspection covers as shown. The measured earth resistance shall meet the value required by the code and the utility.',
+    'Transformers, ring main units and generators shall be installed with the clearances required by the utility and the manufacturer.',
+    'Cables shall be tested for insulation resistance and continuity before and after laying.',
+    ASBUILT, SUBMIT
+  ],
+  medgas: [
+    DIMS, EXIST,
+    'The bulk liquid oxygen system shall be located outdoors, with the separation distances required by the standard from buildings, openings, roads and combustible materials.',
+    'The bulk oxygen compound shall be on a non-combustible concrete base, fenced, lit and accessible to the delivery tanker.',
+    'Manifold rooms and plant rooms shall be ventilated, kept free of oil and grease, and used for medical gases only.',
+    'Buried medical gas pipes shall be protected against corrosion and laid in a continuous duct or sleeve, with warning tape above.',
+    'Minimum cover over buried medical gas pipes is 0.90 m. No joints shall be made inside road crossings.',
+    'Provide an emergency oxygen inlet on the outside of the building where required by the standard.',
+    'Medical air intakes shall be located outdoors, above roof level, away from exhausts, vents and vehicle fumes.',
+    'Vacuum and scavenging exhausts shall discharge outdoors, away from air intakes, doors and openable windows.',
+    'External pipes shall be identified with the gas name, colour code and flow direction.',
+    ASBUILT, SUBMIT
+  ]
+};
+
+const REFS2: Record<Sys, Record<Code, string[]>> = {
+  hvac: REFS.hvac,
+  fire: REFS.fire,
+  ws: {
+    sbc: ['SBC 701 Saudi Plumbing Code', 'SBC 601 / 602 Saudi Energy Conservation Code (water heating)', 'National Water Company requirements'],
+    ecp: ['Egyptian Code for Sanitary Installations in Buildings', 'Egyptian Code for Water and Wastewater Networks', 'Local water company requirements'],
+    intl: ['IPC International Plumbing Code', 'ASPE Plumbing Engineering Design Handbook', 'NSF / ANSI 61 Drinking Water System Components']
+  },
+  drainage: {
+    sbc: ['SBC 701 Saudi Plumbing Code', 'SBC 702 Saudi Private Sewage Code', 'National Water Company requirements'],
+    ecp: ['Egyptian Code for Sanitary Installations in Buildings', 'Egyptian Code for Water and Wastewater Networks', 'Local wastewater company requirements'],
+    intl: ['IPC International Plumbing Code', 'ASPE Plumbing Engineering Design Handbook', 'EN 12056 Gravity Drainage Systems Inside Buildings (where specified)']
+  },
+  condensate: {
+    sbc: ['SBC 501 Saudi Mechanical Code', 'SBC 701 Saudi Plumbing Code'],
+    ecp: ['Egyptian Code for Air Conditioning and Refrigeration', 'Egyptian Code for Sanitary Installations in Buildings'],
+    intl: ['IMC International Mechanical Code', 'IPC International Plumbing Code', 'Equipment manufacturer\'s installation instructions']
+  },
+  elec: {
+    sbc: ['SBC 401 Saudi Electrical Code', 'Saudi Electricity Company (SEC) distribution standards', 'SASO / IEC product standards', 'SBC 801 Saudi Fire Code (emergency systems)'],
+    ecp: ['Egyptian Code for Electrical Installations in Buildings', 'Electricity distribution company requirements', 'IEC product standards', 'Egyptian Fire Protection Code (emergency systems)'],
+    intl: ['IEC 60364 Low-Voltage Electrical Installations', 'NFPA 70 National Electrical Code (where specified)', 'NFPA 101 Life Safety Code (emergency systems)', 'IEC product standards']
+  },
+  medgas: {
+    sbc: ['NFPA 99 Health Care Facilities Code', 'HTM 02-01 Medical Gas Pipeline Systems', 'ISO 7396-1 Medical Gas Pipeline Systems', 'Ministry of Health and CBAHI requirements', 'SBC 801 Saudi Fire Code'],
+    ecp: ['HTM 02-01 Medical Gas Pipeline Systems', 'ISO 7396-1 Medical Gas Pipeline Systems', 'NFPA 99 Health Care Facilities Code', 'Ministry of Health requirements'],
+    intl: ['NFPA 99 Health Care Facilities Code', 'ISO 7396-1 Medical Gas Pipeline Systems', 'HTM 02-01 Medical Gas Pipeline Systems', 'NFPA 55 Compressed Gases and Cryogenic Fluids Code']
+  }
+};
+
+const BY_CODE2: Record<Sys, Record<Code, string[]>> = {
+  hvac: BY_CODE.hvac,
+  fire: BY_CODE.fire,
+  ws: {
+    sbc: ['Fixture units and pipe sizing shall be per SBC 701.', 'Fixtures and fittings shall meet the Saudi water conservation flow rates.'],
+    ecp: ['Fixture units and pipe sizing shall be per the Egyptian Code for Sanitary Installations.', 'Connection to the public network shall follow the local water company requirements.'],
+    intl: ['Fixture units and pipe sizing shall be per IPC.', 'Backflow prevention shall be provided per IPC at every cross-connection risk.']
+  },
+  drainage: {
+    sbc: ['Drainage fixture units, pipe sizing and venting shall be per SBC 701.'],
+    ecp: ['Drainage fixture units, pipe sizing and venting shall be per the Egyptian Code for Sanitary Installations.'],
+    intl: ['Drainage fixture units, pipe sizing and venting shall be per IPC.']
+  },
+  condensate: {
+    sbc: ['Condensate disposal shall be per SBC 501.'],
+    ecp: ['Condensate disposal shall be per the Egyptian Code for Air Conditioning.'],
+    intl: ['Condensate disposal shall be per IMC.']
+  },
+  elec: {
+    sbc: ['The installation shall be approved by the Saudi Electricity Company before connection.', 'Cable colours, earthing arrangement and metering shall be per SBC 401 and SEC.'],
+    ecp: ['The installation shall be approved by the electricity distribution company before connection.', 'Cable colours, earthing arrangement and metering shall be per the Egyptian code and the distribution company.'],
+    intl: ['The installation shall be approved by the local utility before connection.', 'Cable colours and the earthing arrangement shall be per the adopted code.']
+  },
+  medgas: {
+    sbc: ['The standard governing terminal units, colour coding and testing shall be the one named in the project specification; standards shall not be mixed.', 'The system shall be accepted by the Ministry of Health requirements before use.'],
+    ecp: ['The standard governing terminal units, colour coding and testing shall be the one named in the project specification; standards shall not be mixed.', 'The system shall be accepted by the Ministry of Health requirements before use.'],
+    intl: ['The standard governing terminal units, colour coding and testing shall be the one named in the project specification; standards shall not be mixed.']
+  }
+};
+
+const BY_TYPE2: Record<Sys, Partial<Record<PType, string[]>>> = {
+  hvac: BY_TYPE.hvac,
+  fire: BY_TYPE.fire,
+  ws: {
+    residential: ['Each apartment shall be provided with a water meter and an isolating valve at the entry.'],
+    mall: ['Each tenant unit shall be provided with a capped, valved and sub-metered water connection.'],
+    hospital: ['The hot water system shall be designed for legionella control, with circulation and anti-scald mixing at patient outlets.', 'Provide separate treated water systems (RO, dialysis, laboratory) where shown.'],
+    hotel: ['Hot water shall be circulated so that it reaches every guest-room outlet within 10 seconds.']
+  },
+  drainage: {
+    office: ['Pantry sinks shall be connected through a grease interceptor where required by the authority.'],
+    mall: ['Food-court and restaurant drains shall discharge through a grease interceptor before joining the main drain.', 'Each tenant unit shall be provided with a capped drainage connection.'],
+    hospital: ['Laboratory and chemical waste shall be collected separately and neutralised before discharge.', 'Drainage from isolation rooms and radioactive areas shall be treated as specified.'],
+    hotel: ['Kitchen drainage shall pass through a grease interceptor before joining the main drain.'],
+    warehouse: ['Loading-bay and vehicle-wash drains shall pass through an oil and sand interceptor before discharge.']
+  },
+  condensate: {
+    hospital: ['Condensate from units serving operating rooms and clean areas shall not discharge to floor drains inside those rooms.'],
+    hotel: ['Guest-room fan coil units shall each have a float switch that stops the unit on high condensate level.']
+  },
+  elec: {
+    residential: ['Each apartment shall have its own distribution board and kWh meter.'],
+    office: ['Provide underfloor or dado trunking for workstations as shown, with separate compartments for power and data.', 'Server rooms shall be fed from UPS with a dedicated earthing bar.'],
+    mall: ['Each tenant unit shall be provided with an isolator and a kWh meter, with capacity as shown in the load schedule.'],
+    hospital: ['Medical locations shall be wired per the group classification, with isolated power (IT) systems in operating rooms and intensive care.', 'Essential loads shall be fed from the emergency supply with the changeover time required by the code.'],
+    hotel: ['Guest rooms shall have key-card energy-saving control, with sockets for the minibar and safe kept live.'],
+    warehouse: ['Luminaires and equipment in hazardous or dusty areas shall be suitably rated for the classification of the area.']
+  },
+  medgas: {
+    hospital: ['The number and type of terminal units in each room shall be per the room data sheets.', 'Operating rooms and intensive care units shall each have their own zone valve box and area alarm.', 'Gas sources shall have the primary, secondary and reserve supplies required by the standard.']
+  }
+};
+
+const SYS_NAME: Record<Sys, string> = { hvac: 'HVAC', fire: 'FIRE FIGHTING', ws: 'WATER SUPPLY', drainage: 'DRAINAGE', condensate: 'CONDENSATE DRAIN', elec: 'ELECTRICAL', medgas: 'MEDICAL GASES' };
+
+export function buildNotes(sys: Sys, type: PType, code: Code, scope: Scope = 'internal') {
+  const base = scope === 'external' ? EXTERNAL[sys] : INTERNAL[sys];
+  const byType = scope === 'internal' ? BY_TYPE2[sys][type] : undefined;
   const sections = [
-    { title: 'GENERAL', items: BASE[sys] },
-    { title: 'CODES AND STANDARDS', items: [`The installation shall comply with the latest edition of the following codes and standards:`, ...REFS[sys][code].map((r) => `— ${r}`), ...BY_CODE[sys][code]] },
-    ...(BY_TYPE[sys][type]?.length ? [{ title: `${TYPES.find((t) => t.id === type)!.en.toUpperCase()} REQUIREMENTS`, items: BY_TYPE[sys][type]! }] : [])
+    { title: scope === 'external' ? 'GENERAL - EXTERNAL WORKS' : 'GENERAL', items: base },
+    { title: 'CODES AND STANDARDS', items: [`The installation shall comply with the latest edition of the following codes and standards:`, ...REFS2[sys][code].map((r) => `— ${r}`), ...BY_CODE2[sys][code]] },
+    ...(byType?.length ? [{ title: `${TYPES.find((t) => t.id === type)!.en.toUpperCase()} REQUIREMENTS`, items: byType }] : [])
   ];
-  const sysName = { hvac: 'HVAC', fire: 'FIRE FIGHTING', plumbing: 'PLUMBING & DRAINAGE' }[sys];
-  return { title: `${sysName} — GENERAL NOTES`, sections };
+  return { title: `${SYS_NAME[sys]} — GENERAL NOTES${scope === 'external' ? ' (EXTERNAL WORKS)' : ''}`, sections };
 }

@@ -1,6 +1,6 @@
 'use client';
 import { useMemo, useState } from 'react';
-import { SYSTEMS, TYPES, CODES, buildNotes, type Sys, type PType, type Code } from '@/lib/notes/generalNotes';
+import { SYSTEMS, SCOPES, TYPES, CODES, buildNotes, type Sys, type PType, type Code, type Scope } from '@/lib/notes/generalNotes';
 import { track } from '@/lib/stats/track';
 import { notesPdf, notesDxf, fileBase } from '@/lib/notes/export';
 
@@ -15,11 +15,12 @@ function numbered(items: string[]) {
 export default function GeneralNotes({ locale }: { locale: Loc }) {
   const ar = locale === 'ar';
   const [sys, setSys] = useState<Sys>('hvac');
+  const [scope, setScope] = useState<Scope>('internal');
   const [type, setType] = useState<PType>('office');
   const [code, setCode] = useState<Code>('sbc');
   const [project, setProject] = useState('');
   const [copied, setCopied] = useState(false);
-  const notes = useMemo(() => buildNotes(sys, type, code), [sys, type, code]);
+  const notes = useMemo(() => buildNotes(sys, type, code, scope), [sys, type, code, scope]);
 
   function asText() {
     const out = [notes.title, project ? `PROJECT: ${project}` : '', ''];
@@ -33,11 +34,11 @@ export default function GeneralNotes({ locale }: { locale: Loc }) {
 
   async function copy() {
     try { await navigator.clipboard.writeText(asText()); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch {}
-    track('notes_copy', { sys, type, code });
+    track('notes_copy', { sys, type, code, scope });
   }
 
   async function word() {
-    track('notes_word', { sys, type, code });
+    track('notes_word', { sys, type, code, scope });
     const D: any = await import('docx');
     const { Document, Packer, Paragraph, TextRun, AlignmentType } = D;
     const font = 'Arial';
@@ -70,8 +71,8 @@ export default function GeneralNotes({ locale }: { locale: Loc }) {
     a.download = `${fileBase(notes, project)}.${ext}`;
     document.body.appendChild(a); a.click(); a.remove();
   }
-  function pdf() { track('notes_pdf', { sys, type, code }); save(new Blob([notesPdf(notes, project) as BlobPart], { type: 'application/pdf' }), 'pdf'); }
-  function dxf() { track('notes_dxf', { sys, type, code }); save(new Blob([notesDxf(notes, project)], { type: 'application/dxf' }), 'dxf'); }
+  function pdf() { track('notes_pdf', { sys, type, code, scope }); save(new Blob([notesPdf(notes, project) as BlobPart], { type: 'application/pdf' }), 'pdf'); }
+  function dxf() { track('notes_dxf', { sys, type, code, scope }); save(new Blob([notesDxf(notes, project)], { type: 'application/dxf' }), 'dxf'); }
 
   const Pick = <T extends string,>({ label, value, set, opts }: { label: string; value: T; set: (v: any) => void; opts: { id: T; ar: string; en: string }[] }) => (
     <fieldset>
@@ -91,6 +92,7 @@ export default function GeneralNotes({ locale }: { locale: Loc }) {
     <div className="grid gap-8 lg:grid-cols-[minmax(0,22rem),1fr]">
       <div className="space-y-6">
         <Pick label={ar ? 'السيستم' : 'System'} value={sys} set={setSys} opts={SYSTEMS} />
+        <Pick label={ar ? 'الأعمال' : 'Works'} value={scope} set={setScope} opts={SCOPES} />
         <Pick label={ar ? 'نوع المشروع' : 'Project type'} value={type} set={setType} opts={TYPES} />
         <Pick label={ar ? 'الكود' : 'Code'} value={code} set={setCode} opts={CODES} />
         <label className="block">
