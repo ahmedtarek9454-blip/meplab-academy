@@ -40,7 +40,7 @@ export type Track = {
 };
 
 /** tracks that are written but not open yet: shown on the page as "coming" (Hamada, 30 Nov 2026: start with the basics) */
-export const COMING: string[] = ['ets', 'garage', 'stair', 'pump-room'];
+export const COMING: string[] = ['duct', 'ets', 'garage', 'stair'];
 
 export const ALL_TRACKS: Track[] = [
   {

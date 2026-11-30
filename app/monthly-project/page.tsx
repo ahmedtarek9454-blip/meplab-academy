@@ -7,7 +7,7 @@ import { TRACKS, COMING_TRACKS, GROUPS, LEVELS, TRACK_LEVELS, levelOpen, MONTH, 
 
 export const metadata = {
   title: 'المشروع الشهري — اختار مسارك واشتغل على مشروع حقيقي | MEP LAB',
-  description: 'كل شهر مشروع MEP حقيقي في المسار اللي تختاره: أحمال حرارية، تصميم دكت، تصميم حريق، تغذية مياه، صرف. متابعة وتصحيح بالدرجة، ولو طلع صح بالكامل تاخد خصم 50%. أول مشروع ببلاش.'
+  description: 'كل شهر مشروع MEP حقيقي في المسار اللي تختاره: أحمال حرارية، تصميم حريق، غرفة طلمبات، تغذية مياه، صرف. متابعة وتصحيح بالدرجة، ولو طلع صح بالكامل تاخد خصم 50%. أول مشروع ببلاش.'
 };
 
 const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
@@ -76,8 +76,8 @@ export default async function MonthlyProjectPage() {
             </h1>
             <p className="mt-5 max-w-2xl text-lg leading-8 text-ink-soft">
               {ar
-                ? 'عايز مشروع حساب أحمال حرارية؟ تصميم دكت؟ تصميم حريق؟ تغذية وصرف؟ اختار المسار، واشتغل على مشروع زي اللي بيوصل المكتب الفني بالظبط. معاك متابعة طول الشهر، وفي الآخر تصحيح بالدرجة وملاحظات مكتوبة على كل بند.'
-                : 'A heat load project? Duct design? Fire design? Water supply and drainage? Pick the track and work on a project exactly like the ones a technical office gets, with follow-up through the month and, at the end, a score and written notes on every item.'}
+                ? 'عايز مشروع حساب أحمال حرارية؟ تصميم حريق؟ غرفة طلمبات؟ تغذية وصرف؟ اختار المسار، واشتغل على مشروع زي اللي بيوصل المكتب الفني بالظبط. معاك متابعة طول الشهر، وفي الآخر تصحيح بالدرجة وملاحظات مكتوبة على كل بند.'
+                : 'A heat load project? Fire design? A pump room? Water supply and drainage? Pick the track and work on a project exactly like the ones a technical office gets, with follow-up through the month and, at the end, a score and written notes on every item.'}
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <a href="#tracks" className="btn-red px-6 py-3.5 text-base">{cta}</a>
