@@ -3,9 +3,10 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 /**
  * Members-only areas (كل حاجة محتاجة حساب): a visitor without a session is sent to /login?next=…
- * Public: home, course list, each course page (free intro video, contact, waitlist), /cv-check and auth pages.
+ * Public: home, course list, each course page (free intro video, contact, waitlist), /cv-check, /download (the Player
+ * installer is useless without a licence, and students got stuck at the login wall before having an account) and auth pages.
  */
-const MEMBERS_ONLY = [/^\/courses\/[^/]+\/tasks/, /^\/download/, /^\/jobs/, /^\/checkout/, /^\/dashboard/, /^\/profile/, /^\/admin/];
+const MEMBERS_ONLY = [/^\/courses\/[^/]+\/tasks/, /^\/jobs/, /^\/checkout/, /^\/dashboard/, /^\/profile/, /^\/admin/];
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });

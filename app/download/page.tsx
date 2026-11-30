@@ -23,6 +23,13 @@ export default async function Download() {
           <div className="px-4 py-3"><dt className="tb-k">{t.version}</dt><dd className="tb-v" dir="ltr" style={{ textAlign: 'start' }}>{ver || '—'}</dd></div>
           <div className="border-s border-line px-4 py-3"><dt className="tb-k">{locale === 'ar' ? 'النظام' : 'System'}</dt><dd className="tb-v" dir="ltr" style={{ textAlign: 'start' }}>Windows 10 / 11</dd></div>
         </dl>
+        <div className="mt-8 max-w-xl text-start">
+          <h2 className="text-lg font-bold text-ink">{t.dl_warn_title}</h2>
+          <p className="mt-1 text-sm leading-7 text-ink-soft">{t.dl_warn_sub}</p>
+          <ul className="mt-3 space-y-2 text-sm leading-7 text-ink">
+            {[t.dl_warn_chrome, t.dl_warn_edge, t.dl_warn_windows].map((w) => <li key={w} className="border-s-2 border-line ps-3">{w}</li>)}
+          </ul>
+        </div>
       </div>
 
       <ol className="sheet divide-y divide-line">
