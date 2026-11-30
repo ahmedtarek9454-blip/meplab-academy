@@ -39,7 +39,10 @@ export type Track = {
   tools: string[];
 };
 
-export const TRACKS: Track[] = [
+/** tracks that are written but not open yet: shown on the page as "coming" (Hamada, 30 Nov 2026: start with the basics) */
+export const COMING: string[] = ['ets', 'garage', 'stair', 'pump-room'];
+
+export const ALL_TRACKS: Track[] = [
   {
     id: 'loads',
     group: 'hvac',
@@ -312,6 +315,10 @@ export const TRACKS: Track[] = [
   }
 ];
 
+
+/** the tracks open this month */
+export const TRACKS: Track[] = ALL_TRACKS.filter((t) => !COMING.includes(t.id));
+export const COMING_TRACKS: Track[] = ALL_TRACKS.filter((t) => COMING.includes(t.id));
 
 /** last month's top 3 — empty until the first month is graded */
 export const WINNERS: { month: string; items: { name: string; track?: string; score: number; note?: string }[] } = {

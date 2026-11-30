@@ -3,11 +3,11 @@ import { getLocale } from '@/lib/i18n';
 import { getSession } from '@/lib/auth';
 import { WHATSAPP } from '@/lib/whatsapp';
 import { PAY_INSTAPAY, PAY_VODAFONE_CASH } from '@/lib/pricing';
-import { TRACKS, GROUPS, LEVELS, TRACK_LEVELS, levelOpen, MONTH, DUE, WINNERS, MONTHLY_PRICE_EGP, STUDENT_FREE_MONTHS, FULL_MARK_DISCOUNT_PCT, PROJECT_CLASSROOM_URL } from '@/lib/data/monthlyProject';
+import { TRACKS, COMING_TRACKS, GROUPS, LEVELS, TRACK_LEVELS, levelOpen, MONTH, DUE, WINNERS, MONTHLY_PRICE_EGP, STUDENT_FREE_MONTHS, FULL_MARK_DISCOUNT_PCT, PROJECT_CLASSROOM_URL } from '@/lib/data/monthlyProject';
 
 export const metadata = {
   title: 'المشروع الشهري — اختار مسارك واشتغل على مشروع حقيقي | MEP LAB',
-  description: 'كل شهر مشروع MEP حقيقي في المسار اللي تختاره: أحمال حرارية، دكت، تهوية جراجات، تضغيط سلالم، غرفة ETS، تصميم حريق، غرفة طلمبات، تغذية مياه، صرف. متابعة وتصحيح بالدرجة، ولو طلع صح بالكامل تاخد خصم 50%. أول مشروع ببلاش.'
+  description: 'كل شهر مشروع MEP حقيقي في المسار اللي تختاره: أحمال حرارية، تصميم دكت، تصميم حريق، تغذية مياه، صرف. متابعة وتصحيح بالدرجة، ولو طلع صح بالكامل تاخد خصم 50%. أول مشروع ببلاش.'
 };
 
 const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
@@ -76,8 +76,8 @@ export default async function MonthlyProjectPage() {
             </h1>
             <p className="mt-5 max-w-2xl text-lg leading-8 text-ink-soft">
               {ar
-                ? 'عايز مشروع تصميم حريق؟ حساب أحمال حرارية؟ غرفة طلمبات؟ غرفة ETS؟ تغذية وصرف؟ تهوية جراج؟ اختار المسار، واشتغل على مشروع زي اللي بيوصل المكتب الفني بالظبط. معاك متابعة طول الشهر، وفي الآخر تصحيح بالدرجة وملاحظات مكتوبة على كل بند.'
-                : 'A fire design project? Heat loads? A pump room? An ETS room? Water supply and drainage? Car park ventilation? Pick the track and work on a project exactly like the ones a technical office gets, with follow-up through the month and, at the end, a score and written notes on every item.'}
+                ? 'عايز مشروع حساب أحمال حرارية؟ تصميم دكت؟ تصميم حريق؟ تغذية وصرف؟ اختار المسار، واشتغل على مشروع زي اللي بيوصل المكتب الفني بالظبط. معاك متابعة طول الشهر، وفي الآخر تصحيح بالدرجة وملاحظات مكتوبة على كل بند.'
+                : 'A heat load project? Duct design? Fire design? Water supply and drainage? Pick the track and work on a project exactly like the ones a technical office gets, with follow-up through the month and, at the end, a score and written notes on every item.'}
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <a href="#tracks" className="btn-red px-6 py-3.5 text-base">{cta}</a>
@@ -93,7 +93,7 @@ export default async function MonthlyProjectPage() {
             <div className="border-b border-line bg-ink px-5 py-3 text-sm font-bold text-white">{ar ? `مشروع ${month}` : `${month} project`}</div>
             <dl className="divide-y divide-line text-[15px]">
               {[
-                [ar ? 'المسارات' : 'Tracks', GROUPS.map((g) => `${L(g)} (${TRACKS.filter((t) => t.group === g.id).length})`).join(' · ')],
+                [ar ? 'المسارات' : 'Tracks', TRACKS.map((t) => L(t.name)).join(ar ? '، ' : ', ')],
                 [ar ? 'المستويات' : 'Levels', LEVELS.map((l) => l.name).join(' · ')],
                 [ar ? 'آخر معاد للتسليم' : 'Due', dayName(DUE, ar)],
                 [ar ? 'التصحيح' : 'Graded out of', `${total}`],
@@ -158,7 +158,7 @@ export default async function MonthlyProjectPage() {
             ))}
           </div>
 
-          {GROUPS.map((g) => (
+          {GROUPS.filter((g) => TRACKS.some((t) => t.group === g.id)).map((g) => (
           <div key={g.id} className="mt-9">
             <h3 className="mb-3 flex items-center gap-3 text-sm font-bold text-brand-blue"><span>{L(g)}</span><span className="h-px flex-1 bg-line" /></h3>
             <div className="space-y-3">
@@ -230,6 +230,14 @@ export default async function MonthlyProjectPage() {
             </div>
           </div>
           ))}
+          {COMING_TRACKS.length > 0 && (
+            <div className="mt-9 rounded-[3px] border-[1.5px] border-dashed border-ink-mute p-5">
+              <div className="text-sm font-bold text-ink">{ar ? 'مسارات جاية الشهور الجاية' : 'Tracks coming in the next months'}</div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {COMING_TRACKS.map((t) => <span key={t.id} className="rounded-[3px] border border-line bg-white px-3 py-1.5 text-sm text-ink-soft">{L(t.name)}</span>)}
+              </div>
+            </div>
+          )}
           <p className="mt-6 text-sm text-ink-mute">{ar ? `آخر معاد للتسليم في كل المسارات: ${dayName(DUE, true)}.` : `Due date for every track: ${dayName(DUE, false)}.`}</p>
         </div>
       </section>
