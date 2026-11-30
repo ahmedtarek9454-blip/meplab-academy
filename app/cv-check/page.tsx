@@ -1,3 +1,4 @@
+import { requireMember } from '@/lib/auth';
 import { WHATSAPP } from '@/lib/whatsapp';
 import { getLocale } from '@/lib/i18n';
 import CvChecker from '@/components/CvChecker';
@@ -9,6 +10,7 @@ export const metadata = {
 };
 
 export default async function CvCheckPage() {
+  await requireMember('/cv-check');
   const locale = await getLocale();
   const ar = locale === 'ar';
   const data = (await safeCourses());
@@ -23,7 +25,7 @@ export default async function CvCheckPage() {
               : 'Upload your CV and in seconds see its ATS score, the closest job title in your engineering discipline and an estimated salary in Egypt, KSA and UAE.'}
           </p>
           <p className="mt-3 text-sm text-ink-soft">
-            {ar ? 'مجاني ومن غير تسجيل. مش عندك CV؟ ' : 'Free, no sign-up. No CV yet? '}
+            {ar ? 'مجاني لأعضاء الموقع. مش عندك CV؟ ' : 'Free for members. No CV yet? '}
             <a href="/cv-builder" className="font-bold text-brand-blue underline underline-offset-4">{ar ? 'اعمله بصوتك في دقايق' : 'Build one by voice in minutes'}</a>
           </p>
         </div>

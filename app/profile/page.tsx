@@ -3,7 +3,8 @@ import { getT, L } from '@/lib/i18n';
 import { requireUser } from '@/lib/auth';
 import { ROLES, MARKETS, roleGroups, type Market } from '@/lib/cv/data';
 import SubmitButton from '@/components/SubmitButton';
-import { DEPARTMENTS, UNIVERSITIES, GRAD_YEARS, COUNTRIES } from '@/lib/education';
+import { DEPARTMENTS, UNIVERSITIES, GRAD_YEARS, COUNTRIES, missingProfile } from '@/lib/education';
+import PrevCourseFields from '@/components/PrevCourseFields';
 import { saveProfile, uploadCv, deleteCv, joinCourse } from './actions';
 
 export const dynamic = 'force-dynamic';
@@ -37,6 +38,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
     phone: ar ? 'اكتب رقم واتساب صحيح بكود الدولة، زي +20 100 123 4567.' : 'Enter a valid WhatsApp number with country code.',
     name: ar ? 'اكتب اسمك بالكامل.' : 'Enter your full name.',
     edu: ar ? 'اختار القسم والبلد، واكتب الجامعة وسنة التخرج.' : 'Choose your department, university and graduation year.',
+    prev: ar ? 'قولنا حضرت معانا كورس قبل كده ولا لأ، ولو حضرت اختار السنة.' : 'Tell us whether you took a course with us before, and the year if you did.',
     code: ar ? 'الكود ده مش صحيح أو اتقفل. اتأكد منه من جروب الكورس.' : 'This code is wrong or closed. Check it in your course group.',
     join: ar ? 'حصلت مشكلة وإحنا بنضيفك للكورس. جرّب تاني أو كلّمنا.' : 'Could not add you to the course. Try again or contact us.',
     no_file: ar ? 'اختار ملف.' : 'Choose a file.', too_big: ar ? 'الملف أكبر من 10 ميجا.' : 'File is larger than 10 MB.', bad_type: ar ? 'PDF أو Word أو صورة بس.' : 'PDF, Word or image only.' };
@@ -47,7 +49,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
 
   return (
     <section className="container-x max-w-5xl py-10">
-      {(sp.complete || !p?.phone || !p?.department || !p?.university || !p?.country || !p?.grad_year) && !sp.saved && <p className="mb-4 rounded-sheet border border-ink p-4 text-sm font-semibold text-ink">{ar ? 'كمّل بياناتك: الاسم، ورقم الواتساب، والقسم، والجامعة والبلد، وسنة التخرج، واحفظ تحت في "بياناتي".' : 'Complete your details: name, WhatsApp, department, university and graduation year, then save below.'}</p>}
+      {(sp.complete || missingProfile(p, user?.user_metadata)) && !sp.saved && <p className="mb-4 rounded-sheet border border-ink p-4 text-sm font-semibold text-ink">{ar ? 'كمّل بياناتك الأول عشان تستخدم خدمات الموقع: الاسم، ورقم الواتساب، والقسم، والجامعة والبلد، وسنة التخرج، وحضرت معانا كورس قبل كده ولا لأ. واحفظ تحت في "بياناتي".' : 'Complete your details to use the site: name, WhatsApp, department, university, graduation year and whether you took a course with us. Then save below.'}</p>}
       {sp.saved && <p className="mb-4 rounded-sheet bg-green-50 p-3 text-sm font-semibold text-green-800">✓ {ar ? 'اتحفظ' : 'Saved'}</p>}
       {sp.error && <p className="mb-4 rounded-sheet bg-red-50 p-3 text-sm font-semibold text-red-700">⚠️ {errMsg[sp.error] || sp.error}</p>}
 
@@ -136,6 +138,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
               <input name="university" required list="unis" defaultValue={p?.university ?? ''} className="input" /><datalist id="unis">{UNIVERSITIES.map((u) => <option key={u} value={u} />)}</datalist></div>
             <div><label className="label">{ar ? 'سنة التخرج *' : 'Graduation year *'}</label>
               <select name="grad_year" required defaultValue={p?.grad_year ?? ''} className="input" dir="ltr"><option value="" disabled>—</option>{GRAD_YEARS.map((y) => <option key={y}>{y}</option>)}</select></div>
+            <PrevCourseFields ar={ar} star course={p?.prev_course ?? user?.user_metadata?.prev_course} when={p?.prev_course_when ?? user?.user_metadata?.prev_course_when} />
             <div><label className="label">{ar ? 'التخصص' : 'Specialty'}</label>
               <select name="role_id" defaultValue={p?.role_id ?? ''} className="input"><option value="">—</option>{roleGroups(locale as 'ar' | 'en').map((g) => <optgroup key={g.id} label={g.label}>{g.roles.map((r) => <option key={r.id} value={r.id}>{r[locale as 'ar' | 'en']}</option>)}</optgroup>)}</select></div>
             <F name="years" label={ar ? 'سنين الخبرة' : 'Years of experience'} type="number" ltr />

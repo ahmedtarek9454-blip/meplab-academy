@@ -1,3 +1,4 @@
+import { requireMember } from '@/lib/auth';
 import Link from 'next/link';
 import { getLocale } from '@/lib/i18n';
 import CvBuilder from '@/components/CvBuilder';
@@ -8,6 +9,7 @@ export const metadata = {
 };
 
 export default async function CvBuilderPage() {
+  await requireMember('/cv-builder');
   const locale = await getLocale();
   const ar = locale === 'ar';
   return (

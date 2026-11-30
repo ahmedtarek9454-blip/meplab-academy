@@ -1,3 +1,4 @@
+import { requireMember } from '@/lib/auth';
 import { WHATSAPP } from '@/lib/whatsapp';
 import { getLocale } from '@/lib/i18n';
 
@@ -50,6 +51,7 @@ const GROUPS: G[] = [
 ];
 
 export default async function AtToolsPage() {
+  await requireMember('/at-tools');
   const locale = await getLocale();
   const ar = locale === 'ar';
   const fb = process.env.NEXT_PUBLIC_MESSENGER_URL || 'https://m.me/MEPLAB.EGY';

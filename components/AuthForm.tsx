@@ -4,6 +4,7 @@ import { signIn, signUp, signInWithGoogle } from '@/app/login/actions';
 import TrackView from './TrackView';
 import Logo from './Logo';
 import { DEPARTMENTS, UNIVERSITIES, GRAD_YEARS, COUNTRIES } from '@/lib/education';
+import PrevCourseFields from './PrevCourseFields';
 
 export default async function AuthForm({ mode, sp }: { mode: 'login' | 'signup'; sp: Record<string, string | undefined> }) {
   const { t } = await getT();
@@ -15,7 +16,8 @@ export default async function AuthForm({ mode, sp }: { mode: 'login' | 'signup';
     name: 'اكتب اسمك بالكامل.',
     exists: 'الإيميل ده عامل حساب قبل كده. ادخل بيه من "عندك حساب؟".',
     weak: 'الباسورد لازم 8 حروف أو أرقام على الأقل.',
-    edu: 'اختار القسم والبلد، واكتب الجامعة وسنة التخرج.'
+    edu: 'اختار القسم والبلد، واكتب الجامعة وسنة التخرج.',
+    prev: 'قولنا حضرت معانا كورس قبل كده ولا لأ، ولو حضرت اختار السنة.'
   };
   const google = process.env.NEXT_PUBLIC_GOOGLE_AUTH === '1';
 
@@ -25,6 +27,7 @@ export default async function AuthForm({ mode, sp }: { mode: 'login' | 'signup';
         <div className="mb-6 flex justify-center"><Logo /></div>
         <h1 className="mb-6 text-center text-2xl font-extrabold text-ink">{isLogin ? t.login_title : t.signup_title}</h1>
 
+        {sp.gate && <p className="mb-4 rounded-sheet border border-ink p-3 text-sm leading-6 text-ink">{isLogin ? 'الخدمة دي للأعضاء. ادخل بحسابك، أو اعمل حساب مجاني في دقيقة.' : 'كل خدمات الموقع محتاجة حساب. التسجيل مجاني وبياخد دقيقة.'}</p>}
         {sp.check && <TrackView type="signup" adOnly />}
         {sp.check && <p className="mb-4 rounded-sheet bg-green-50 p-3 text-sm text-green-800">{t.check_email}</p>}
         {sp.notice && <p className="mb-4 rounded-sheet border border-ink p-3 text-sm font-semibold text-ink">{sp.notice}</p>}
@@ -45,6 +48,7 @@ export default async function AuthForm({ mode, sp }: { mode: 'login' | 'signup';
                 <div><label className="label">الجامعة</label><input name="university" required list="unis" minLength={3} className="input" placeholder="اكتب اسم جامعتك" /><datalist id="unis">{UNIVERSITIES.map((u) => <option key={u} value={u} />)}</datalist></div>
                 <div><label className="label">سنة التخرج</label><select name="grad_year" required defaultValue="" className="input" dir="ltr"><option value="" disabled>—</option>{GRAD_YEARS.map((y) => <option key={y}>{y}</option>)}</select></div>
               </div>
+              <PrevCourseFields />
             </>
           )}
           <div><label className="label">{t.email}</label><input name="email" type="email" required className="input" dir="ltr" /></div>
@@ -66,7 +70,7 @@ export default async function AuthForm({ mode, sp }: { mode: 'login' | 'signup';
 
         <p className="mt-6 text-center text-sm text-ink-soft">
           {isLogin ? t.no_account : t.have_account}{' '}
-          <Link href={(isLogin ? '/signup' : '/login') + q} className="font-bold text-brand-blue">{isLogin ? t.nav_signup : t.nav_login}</Link>
+          <Link href={(isLogin ? '/signup' : '/login') + q + (sp.gate ? '&gate=1' : '')} className="font-bold text-brand-blue">{isLogin ? t.nav_signup : t.nav_login}</Link>
         </p>
       </div>
     </section>

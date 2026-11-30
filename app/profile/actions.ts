@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { requireUser } from '@/lib/auth';
 import { toSheet, normWhatsapp } from '@/lib/sheet';
-import { DEPARTMENTS, COUNTRIES, cleanYear } from '@/lib/education';
+import { DEPARTMENTS, COUNTRIES, cleanYear, readPrevCourse } from '@/lib/education';
 
 export async function saveProfile(formData: FormData) {
   const { supabase, user } = await requireUser('/profile');
@@ -18,7 +18,10 @@ export async function saveProfile(formData: FormData) {
   const university = g('university', 80);
   const grad_year = cleanYear(formData.get('grad_year'));
   const country = g('country', 40);
-  if (!department || !DEPARTMENTS.includes(department) || !country || !COUNTRIES.includes(country) || !university || !grad_year) redirect('/profile?error=edu');
+  const back = (e: string) => { const n = String(formData.get('next') || ''); return `/profile?error=${e}${n ? `&complete=1&next=${encodeURIComponent(n)}` : ''}`; };
+  if (!department || !DEPARTMENTS.includes(department) || !country || !COUNTRIES.includes(country) || !university || !grad_year) redirect(back('edu'));
+  const prev = readPrevCourse(formData);
+  if (prev === 'prev') redirect(back('prev'));
   await supabase.from('profiles').update({
     full_name, phone, department, university, grad_year, country, role_id: g('role_id', 40),
     market: market && ['eg', 'sa', 'ae'].includes(market) ? market : null,
@@ -26,7 +29,10 @@ export async function saveProfile(formData: FormData) {
     job_title: g('job_title', 80), company: g('company', 80), linkedin: g('linkedin', 120),
     updated_at: new Date().toISOString()
   }).eq('id', user!.id);
-  await toSheet({ event: 'profile', name: full_name, email: user!.email || '', whatsapp: phone, department, university, grad_year, country, job_title: g('job_title', 80) });
+  // previous course: its own update (works before the 2026-11-30 SQL has run) + the account metadata as a fallback
+  await supabase.from('profiles').update({ prev_course: prev.prev_course, prev_course_when: prev.prev_course_when }).eq('id', user!.id);
+  await supabase.auth.updateUser({ data: { prev_course: prev.prev_course, prev_course_when: prev.prev_course_when } });
+  await toSheet({ event: 'profile', name: full_name, email: user!.email || '', whatsapp: phone, department, university, grad_year, country, prev_course: prev.prev_course, prev_course_when: prev.prev_course_when, job_title: g('job_title', 80) });
   revalidatePath('/profile'); revalidatePath('/dashboard');
   const next = String(formData.get('next') || '');
   redirect(next.startsWith('/') && !next.startsWith('//') ? next : '/profile?saved=1');

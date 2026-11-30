@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
 import { toSheet, normWhatsapp } from '@/lib/sheet';
-import { DEPARTMENTS, COUNTRIES, cleanYear } from '@/lib/education';
+import { DEPARTMENTS, COUNTRIES, cleanYear, readPrevCourse } from '@/lib/education';
 import { saveEvent } from '@/lib/stats/store';
 import { ipHashFromHeaders } from '@/lib/stats/ip';
 import { recoveryLink } from '@/lib/authLinks';
@@ -46,18 +46,20 @@ export async function signUp(formData: FormData) {
   const grad_year = cleanYear(formData.get('grad_year'));
   const country = String(formData.get('country') || '').trim();
   if (!DEPARTMENTS.includes(department) || !COUNTRIES.includes(country) || university.length < 3 || !grad_year) redirect(`/signup?error=edu&next=${encodeURIComponent(next)}`);
+  const prev = readPrevCourse(formData);
+  if (prev === 'prev') redirect(`/signup?error=prev&next=${encodeURIComponent(next)}`);
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password: String(formData.get('password') || ''),
     options: {
-      data: { full_name, phone, department, university, grad_year, country },
+      data: { full_name, phone, department, university, grad_year, country, prev_course: prev.prev_course, prev_course_when: prev.prev_course_when },
       emailRedirectTo: `${await siteUrl()}/auth/callback?next=${encodeURIComponent(next)}`
     }
   });
   if (error) redirect(`/signup?error=${/already|registered|exists/i.test(error.message) ? 'exists' : '1'}&next=${encodeURIComponent(next)}`);
   try { await saveEvent('signup', ipHashFromHeaders(await headers())); } catch {}
-  await toSheet({ event: 'signup', name: full_name, email, whatsapp: phone, department, university, grad_year, country, source: next.startsWith('/cv-check') ? 'فحص الـ CV' : next.startsWith('/courses') ? 'الكورسات' : 'الموقع' });
+  await toSheet({ event: 'signup', name: full_name, email, whatsapp: phone, department, university, grad_year, country, prev_course: prev.prev_course, prev_course_when: prev.prev_course_when, source: next.startsWith('/cv-check') ? 'فحص الـ CV' : next.startsWith('/cv-builder') ? 'اعمل CV' : next.startsWith('/courses') ? 'الكورسات' : next.startsWith('/general-notes') ? 'General Notes' : next.startsWith('/monthly-project') ? 'المشروع الشهري' : next.startsWith('/at-tools') ? 'AT Tools' : 'الموقع' });
   // If email confirmation is disabled, a session exists already
   if (data.session) redirect(next);
   redirect(`/login?check=1&next=${encodeURIComponent(next)}`);

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { getLocale } from '@/lib/i18n';
-import { getSession } from '@/lib/auth';
+import { requireMember } from '@/lib/auth';
 import { WHATSAPP } from '@/lib/whatsapp';
 import { PAY_INSTAPAY, PAY_VODAFONE_CASH } from '@/lib/pricing';
 import { TRACKS, COMING_TRACKS, GROUPS, LEVELS, TRACK_LEVELS, levelOpen, MONTH, DUE, WINNERS, MONTHLY_PRICE_EGP, STUDENT_FREE_MONTHS, FULL_MARK_DISCOUNT_PCT, PROJECT_CLASSROOM_URL } from '@/lib/data/monthlyProject';
@@ -29,7 +29,7 @@ const Step = ({ n, h, d }: { n: number; h: string; d: string }) => (
 export default async function MonthlyProjectPage() {
   const locale = await getLocale();
   const ar = locale === 'ar';
-  const { user } = await getSession();
+  const { user } = await requireMember('/monthly-project');
   const L = (x: { ar: string; en: string }) => (ar ? x.ar : x.en);
   const total = 100;
   const month = monthName(MONTH, ar);

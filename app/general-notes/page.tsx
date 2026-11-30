@@ -1,3 +1,4 @@
+import { requireMember } from '@/lib/auth';
 import { getLocale } from '@/lib/i18n';
 import GeneralNotes from '@/components/GeneralNotes';
 
@@ -7,6 +8,7 @@ export const metadata = {
 };
 
 export default async function GeneralNotesPage() {
+  await requireMember('/general-notes');
   const locale = await getLocale();
   const ar = locale === 'ar';
   return (

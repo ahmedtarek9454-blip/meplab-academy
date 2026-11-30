@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { createClient } from './supabase/server';
 import { SUPABASE_READY, hasAuthCookie } from './supabase/env';
+import { missingProfile } from './education';
 
 /**
  * One auth lookup per request: the header and the page both call getSession(),
@@ -33,6 +34,19 @@ export const getSession = cache(async () => {
 export async function requireUser(next = '/dashboard') {
   const s = await getSession();
   if (!s.user) redirect(`/login?next=${encodeURIComponent(next)}`);
+  return s;
+}
+
+/**
+ * Every service needs an account with a complete profile (Hamada, 30 Nov 2026):
+ * no account → sign-up (then back here); missing department / university / graduation year / previous course → profile.
+ * Without the database keys accounts can't work, so nothing is gated.
+ */
+export async function requireMember(next: string) {
+  const s = await getSession();
+  if (!SUPABASE_READY) return s;
+  if (!s.user) redirect(`/signup?gate=1&next=${encodeURIComponent(next)}`);
+  if (missingProfile(s.profile, s.user.user_metadata)) redirect(`/profile?complete=1&next=${encodeURIComponent(next)}`);
   return s;
 }
 
