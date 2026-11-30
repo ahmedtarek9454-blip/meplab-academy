@@ -4,7 +4,8 @@ import { requireMember } from '@/lib/auth';
 import { WHATSAPP } from '@/lib/whatsapp';
 import { PAY_INSTAPAY, PAY_VODAFONE_CASH } from '@/lib/pricing';
 import { notFound } from 'next/navigation';
-import { MONTHLY_PROJECT_LIVE } from '@/lib/data/monthlyProject';
+import { MONTHLY_PROJECT_LIVE, MONTHLY_OPEN } from '@/lib/data/monthlyProject';
+import { notifyMonthly } from './actions';
 import { TRACKS, COMING_TRACKS, GROUPS, LEVELS, TRACK_LEVELS, levelOpen, MONTH, DUE, WINNERS, MONTHLY_PRICE_EGP, STUDENT_FREE_MONTHS, FULL_MARK_DISCOUNT_PCT, PROJECT_CLASSROOM_URL } from '@/lib/data/monthlyProject';
 
 export const metadata = {
@@ -28,7 +29,8 @@ const Step = ({ n, h, d }: { n: number; h: string; d: string }) => (
   </li>
 );
 
-export default async function MonthlyProjectPage() {
+export default async function MonthlyProjectPage({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
+  const sp = await searchParams;
   if (!MONTHLY_PROJECT_LIVE) notFound();
   const locale = await getLocale();
   const ar = locale === 'ar';
@@ -43,7 +45,14 @@ export default async function MonthlyProjectPage() {
     : `Hello, I'd like to join the ${monthName(MONTH, false)} project${track ? `, ${track} track` : ''}${level ? `, ${level} level` : ''}. My site account e-mail: `);
   /** numbering follows the order on the page: group by group */
   const ORDER = GROUPS.flatMap((g) => TRACKS.filter((t) => t.group === g.id).map((t) => t.id));
-  const cta = ar ? 'اختار مسارك وابدأ' : 'Pick your track and start';
+  const cta = MONTHLY_OPEN ? (ar ? 'اختار مسارك وابدأ' : 'Pick your track and start') : (ar ? 'شوف المسارات وبلّغني أول ما يبدأ' : 'See the tracks and get notified');
+  /** before joining opens, every start button records interest instead */
+  const Notify = ({ track, level, small }: { track?: string; level?: string; small?: boolean }) => (
+    <form action={notifyMonthly} className="shrink-0">
+      {track && <input type="hidden" name="track" value={track} />}{level && <input type="hidden" name="level" value={level} />}
+      <button className={small ? 'btn-ghost btn-sm' : 'btn-red px-6 py-3.5 text-base'}>{ar ? 'بلّغني أول ما يبدأ' : 'Notify me'}</button>
+    </form>
+  );
 
   const faq: [string, string][] = ar
     ? [
@@ -73,7 +82,7 @@ export default async function MonthlyProjectPage() {
       <section className="border-b-[1.5px] border-ink bg-sheet">
         <div className="container-x grid items-end gap-10 pb-14 pt-12 md:pb-16 md:pt-16 lg:grid-cols-[1.35fr,1fr]">
           <div>
-            <div className="eyebrow">{ar ? 'المشروع الشهري' : 'The monthly project'}</div>
+            <div className="eyebrow">{ar ? 'المشروع الشهري' : 'The monthly project'}{!MONTHLY_OPEN && <span className="ms-2 rounded-[3px] bg-brand-blue px-2 py-0.5 text-xs text-white">{ar ? 'قريبًا' : 'Coming soon'}</span>}</div>
             <h1 className="display text-[2.3rem] leading-[1.2] md:text-[3.4rem]">
               {ar ? <>الكورس بيعلّمك البرنامج.<br />المشروع بيعلّمك الشغل.</> : <>A course teaches you the software.<br />A project teaches you the job.</>}
             </h1>
@@ -85,6 +94,7 @@ export default async function MonthlyProjectPage() {
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <a href="#tracks" className="btn-red px-6 py-3.5 text-base">{cta}</a>
             </div>
+            {!MONTHLY_OPEN && <p className="mt-4 max-w-xl text-sm leading-6 text-ink-soft">{ar ? 'بنجهز ملفات المشاريع دلوقتي. دوس "بلّغني" قدام المسار والمستوى اللي يهمك، وهنبلغك أول ما يفتح.' : 'We are preparing the project files now. Tap "Notify me" next to the track and level you want and we will tell you when it opens.'}</p>}
             <p className="mt-4 text-sm text-ink-mute">
               {ar ? 'أول مشروع ببلاش' : 'First project free'} · {ar ? `وبعده ${MONTHLY_PRICE_EGP} جنيه في الشهر` : `then ${MONTHLY_PRICE_EGP} EGP a month`} · {ar ? `مشروع صح بالكامل = خصم ${FULL_MARK_DISCOUNT_PCT}%` : `a fully correct project = ${FULL_MARK_DISCOUNT_PCT}% off`}
               {!user && <> · <Link href="/signup" className="underline">{ar ? 'محتاج حساب على الموقع' : 'needs a site account'}</Link></>}
@@ -98,7 +108,7 @@ export default async function MonthlyProjectPage() {
               {[
                 [ar ? 'المسارات' : 'Tracks', TRACKS.map((t) => L(t.name)).join(ar ? '، ' : ', ')],
                 [ar ? 'المستويات' : 'Levels', LEVELS.map((l) => l.name).join(' · ')],
-                [ar ? 'آخر معاد للتسليم' : 'Due', dayName(DUE, ar)],
+                [ar ? 'آخر معاد للتسليم' : 'Due', MONTHLY_OPEN ? dayName(DUE, ar) : (ar ? 'يتحدد مع الافتتاح' : 'Set at launch')],
                 [ar ? 'التصحيح' : 'Graded out of', `${total}`],
                 [ar ? `لو جبت ${total}` : `Score ${total}`, ar ? `خصم ${FULL_MARK_DISCOUNT_PCT}% على الشهر الجاي` : `${FULL_MARK_DISCOUNT_PCT}% off next month`]
               ].map(([k, v]) => (
@@ -142,6 +152,8 @@ export default async function MonthlyProjectPage() {
           <div className="eyebrow">{ar ? `مشاريع ${month}` : `${month} projects`}</div>
           <h2 className="h-section">{ar ? 'انت عايز مشروع في إيه؟' : 'What do you want a project in?'}</h2>
           <p className="mt-3 max-w-2xl text-lg leading-8 text-ink-soft">{ar ? 'اختار مسار واحد ومستوى واحد للشهر ده. افتح أي مسار وشوف المطلوب والتسليم في كل مستوى قبل ما تبدأ.' : 'Pick one track and one level for this month. Open any track to see the scope and what you submit at each level before you start.'}</p>
+
+          {sp.notified && <p className="mt-6 rounded-sheet bg-green-50 p-4 font-semibold text-green-800" role="status">{ar ? `تمام، اتسجلت. هنبلغك أول ما يفتح (${sp.notified}).` : `Done. We will tell you when it opens (${sp.notified}).`}</p>}
 
           {/* levels */}
           <div className="mt-8 grid gap-5 md:grid-cols-3">
@@ -197,7 +209,7 @@ export default async function MonthlyProjectPage() {
                         </ul>
                       </div>
                     </div>
-                    <h4 className="mt-7 font-bold text-ink">{ar ? 'اختار المستوى وابدأ' : 'Pick your level and start'}</h4>
+                    <h4 className="mt-7 font-bold text-ink">{MONTHLY_OPEN ? (ar ? 'اختار المستوى وابدأ' : 'Pick your level and start') : (ar ? 'اختار المستوى اللي يهمك' : 'Pick the level you want')}</h4>
                     <ul className="mt-3">
                       {LEVELS.map((l) => {
                         const on = levelOpen(t.id, l.id);
@@ -205,7 +217,9 @@ export default async function MonthlyProjectPage() {
                           <li key={l.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line py-3">
                             <span className="w-32 shrink-0 font-bold text-ink" dir="ltr" style={{ textAlign: ar ? 'right' : 'left' }}>{l.name}</span>
                             <span className="min-w-[12rem] flex-1 leading-7 text-ink-soft">{L(TRACK_LEVELS[t.id][l.id])}</span>
-                            {on
+                            {!MONTHLY_OPEN
+                              ? <Notify track={t.id} level={l.id} small />
+                              : on
                               ? <a href={joinFor(L(t.name), l.name)} target="_blank" rel="noopener" className="btn-red btn-sm shrink-0">{ar ? 'ابدأ' : 'Start'}</a>
                               : <span className="shrink-0 rounded-[3px] border border-line px-3 py-1.5 text-sm text-ink-mute">{ar ? 'قريبًا' : 'Soon'}</span>}
                           </li>
@@ -241,7 +255,7 @@ export default async function MonthlyProjectPage() {
               </div>
             </div>
           )}
-          <p className="mt-6 text-sm text-ink-mute">{ar ? `آخر معاد للتسليم في كل المسارات: ${dayName(DUE, true)}.` : `Due date for every track: ${dayName(DUE, false)}.`}</p>
+          {MONTHLY_OPEN && <p className="mt-6 text-sm text-ink-mute">{ar ? `آخر معاد للتسليم في كل المسارات: ${dayName(DUE, true)}.` : `Due date for every track: ${dayName(DUE, false)}.`}</p>}
         </div>
       </section>
 
@@ -272,8 +286,8 @@ export default async function MonthlyProjectPage() {
         </div>
       </section>
 
-      {/* how to join + top 3 */}
-      <section className="border-y-[1.5px] border-ink bg-paper">
+      {/* how to join + top 3 (once joining is open) */}
+      {MONTHLY_OPEN && <section className="border-y-[1.5px] border-ink bg-paper">
         <div className="container-x grid gap-12 py-14 md:grid-cols-2">
           <div>
             <h2 className="h-section">{ar ? 'إزاي تبدأ' : 'How to start'}</h2>
@@ -325,7 +339,7 @@ export default async function MonthlyProjectPage() {
             )}
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* faq */}
       <section className="container-x py-14">
