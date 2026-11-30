@@ -17,7 +17,7 @@ export default async function AuthForm({ mode, sp }: { mode: 'login' | 'signup';
     exists: 'الإيميل ده عامل حساب قبل كده. ادخل بيه من "عندك حساب؟".',
     weak: 'الباسورد لازم 8 حروف أو أرقام على الأقل.',
     edu: 'اختار القسم والبلد، واكتب الجامعة وسنة التخرج.',
-    prev: 'قولنا حضرت معانا كورس قبل كده ولا لأ، ولو حضرت اختار السنة.'
+    prev: 'اختار الكورس اللي حضرته معانا من القايمة.'
   };
   const google = process.env.NEXT_PUBLIC_GOOGLE_AUTH === '1';
 

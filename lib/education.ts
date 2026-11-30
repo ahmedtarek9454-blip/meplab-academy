@@ -30,19 +30,20 @@ export const PREV_COURSES = [
 export const PREV_YEARS = Array.from({ length: now - 2019 }, (_, i) => now - i);
 export const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
-/** previous course from a form: { prev_course, prev_course_when } or an error code */
-export function readPrevCourse(fd: FormData): { prev_course: string; prev_course_when: string | null } | 'prev' {
+/** previous course from a form (optional, Hamada 30 Nov 2026): { prev_course, prev_course_when } or an error code */
+export function readPrevCourse(fd: FormData): { prev_course: string | null; prev_course_when: string | null } | 'prev' {
   const c = String(fd.get('prev_course') || '').trim();
+  if (!c) return { prev_course: null, prev_course_when: null };
   if (!PREV_COURSES.includes(c)) return 'prev';
   if (c === PREV_NONE) return { prev_course: c, prev_course_when: null };
   const y = parseInt(String(fd.get('prev_year') || ''), 10);
-  if (!PREV_YEARS.includes(y)) return 'prev';
+  if (!PREV_YEARS.includes(y)) return { prev_course: c, prev_course_when: null };
   const m = parseInt(String(fd.get('prev_month') || ''), 10);
   return { prev_course: c, prev_course_when: m >= 1 && m <= 12 ? `${y}-${String(m).padStart(2, '0')}` : String(y) };
 }
 
-/** everything a member must fill before using any service; reads the profile, falling back to the sign-up metadata */
+/** what a member must fill before using any service (the previous-course question is optional); reads the profile, falling back to the sign-up metadata */
 export function missingProfile(p: any, meta: any): boolean {
   const v = (k: string) => (p && p[k] != null && p[k] !== '' ? p[k] : meta ? meta[k] : null);
-  return !v('phone') || !v('department') || !v('university') || !v('grad_year') || !v('country') || !v('prev_course');
+  return !v('phone') || !v('department') || !v('university') || !v('grad_year') || !v('country');
 }

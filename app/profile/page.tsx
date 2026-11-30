@@ -38,7 +38,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
     phone: ar ? 'اكتب رقم واتساب صحيح بكود الدولة، زي +20 100 123 4567.' : 'Enter a valid WhatsApp number with country code.',
     name: ar ? 'اكتب اسمك بالكامل.' : 'Enter your full name.',
     edu: ar ? 'اختار القسم والبلد، واكتب الجامعة وسنة التخرج.' : 'Choose your department, university and graduation year.',
-    prev: ar ? 'قولنا حضرت معانا كورس قبل كده ولا لأ، ولو حضرت اختار السنة.' : 'Tell us whether you took a course with us before, and the year if you did.',
+    prev: ar ? 'اختار الكورس اللي حضرته معانا من القايمة.' : 'Choose the course you took with us from the list.',
     code: ar ? 'الكود ده مش صحيح أو اتقفل. اتأكد منه من جروب الكورس.' : 'This code is wrong or closed. Check it in your course group.',
     join: ar ? 'حصلت مشكلة وإحنا بنضيفك للكورس. جرّب تاني أو كلّمنا.' : 'Could not add you to the course. Try again or contact us.',
     no_file: ar ? 'اختار ملف.' : 'Choose a file.', too_big: ar ? 'الملف أكبر من 10 ميجا.' : 'File is larger than 10 MB.', bad_type: ar ? 'PDF أو Word أو صورة بس.' : 'PDF, Word or image only.' };
@@ -49,7 +49,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
 
   return (
     <section className="container-x max-w-5xl py-10">
-      {(sp.complete || missingProfile(p, user?.user_metadata)) && !sp.saved && <p className="mb-4 rounded-sheet border border-ink p-4 text-sm font-semibold text-ink">{ar ? 'كمّل بياناتك الأول عشان تستخدم خدمات الموقع: الاسم، ورقم الواتساب، والقسم، والجامعة والبلد، وسنة التخرج، وحضرت معانا كورس قبل كده ولا لأ. واحفظ تحت في "بياناتي".' : 'Complete your details to use the site: name, WhatsApp, department, university, graduation year and whether you took a course with us. Then save below.'}</p>}
+      {(sp.complete || missingProfile(p, user?.user_metadata)) && !sp.saved && <p className="mb-4 rounded-sheet border border-ink p-4 text-sm font-semibold text-ink">{ar ? 'كمّل بياناتك الأول عشان تستخدم خدمات الموقع: الاسم، ورقم الواتساب، والقسم، والجامعة والبلد، وسنة التخرج. واحفظ تحت في "بياناتي".' : 'Complete your details to use the site: name, WhatsApp, department, university, and graduation year. Then save below.'}</p>}
       {sp.saved && <p className="mb-4 rounded-sheet bg-green-50 p-3 text-sm font-semibold text-green-800">✓ {ar ? 'اتحفظ' : 'Saved'}</p>}
       {sp.error && <p className="mb-4 rounded-sheet bg-red-50 p-3 text-sm font-semibold text-red-700">⚠️ {errMsg[sp.error] || sp.error}</p>}
 
