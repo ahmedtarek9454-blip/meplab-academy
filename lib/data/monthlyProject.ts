@@ -318,3 +318,85 @@ export const WINNERS: { month: string; items: { name: string; track?: string; sc
   month: '',
   items: []
 };
+
+/**
+ * Project levels (Hamada, 30 Nov 2026): every track can be done at Concept Design, LOD 200 or LOD 400.
+ * Which level is open depends on the data we provide for it (OPEN_LEVELS) — a level without data is shown as "soon".
+ */
+export type LevelId = 'concept' | 'lod200' | 'lod400';
+export const LEVELS: { id: LevelId; name: string; tag: T2; given: T2; make: T2; fits: T2 }[] = [
+  {
+    id: 'concept', name: 'Concept Design',
+    tag: { ar: 'تحدد النظام والمساحات', en: 'Decide the system and the spaces' },
+    given: { ar: 'بلانات معماري PDF ووصف المشروع', en: 'Architectural plans (PDF) and the project brief' },
+    make: { ar: 'معايير التصميم، اختيار النظام، حسابات تقريبية، Schematic، ومساحات الغرف والـ Shafts', en: 'Design criteria, system selection, preliminary calculations, a schematic, and plant room and shaft spaces' },
+    fits: { ar: 'لو عايز تفهم التصميم من أوله', en: 'If you want to understand design from the start' }
+  },
+  {
+    id: 'lod200', name: 'LOD 200',
+    tag: { ar: 'تصمم وتحسب وترسم', en: 'Design, calculate and draw' },
+    given: { ar: 'موديل معماري (RVT) أو DWG، ومعايير التصميم', en: 'Architectural model (RVT) or DWG, and the design criteria' },
+    make: { ar: 'حسابات كاملة، وموديل بالمسارات الرئيسية والمقاسات والمعدات بأحجام تقريبية، ولوحات تصميم', en: 'Full calculations, a model with main routes, sizes and equipment at approximate size, and design drawings' },
+    fits: { ar: 'لو شغلك أو هدفك مكتب تصميم', en: 'If you work in, or aim for, a design office' }
+  },
+  {
+    id: 'lod400', name: 'LOD 400',
+    tag: { ar: 'تطلع Shop drawing يتنفذ', en: 'Issue a shop drawing that gets built' },
+    given: { ar: 'موديل معماري وإنشائي، والتصميم المعتمد، وكتالوجات المعدات', en: 'Architectural and structural models, the approved design, and equipment catalogues' },
+    make: { ar: 'موديل بالـ Fittings الحقيقية والـ Supports والـ Sleeves، من غير Clashes، وقطاعات وتفاصيل وحصر', en: 'A model with real fittings, supports and sleeves, clash-free, with sections, details and quantities' },
+    fits: { ar: 'لو شغلك أو هدفك مكتب فني وتنفيذ', en: 'If you work in, or aim for, a technical office or site' }
+  }
+];
+
+/** levels that have their data ready, per track. A track not listed here has all three open. */
+export const OPEN_LEVELS: Record<string, LevelId[]> = {};
+export const levelOpen = (trackId: string, level: LevelId) => (OPEN_LEVELS[trackId] ? OPEN_LEVELS[trackId].includes(level) : true);
+
+/** what the student hands in at each level, track by track */
+export const TRACK_LEVELS: Record<string, Record<LevelId, T2>> = {
+  loads: {
+    concept: { ar: 'حمل تقريبي بالـ Rules of thumb (م²/TR) واختيار نوع النظام', en: 'Rule-of-thumb load (m²/TR) and the system type' },
+    lod200: { ar: 'حمل كل غرفة على HAP، والهواء النقي، وجدول الوحدات', en: 'Room-by-room HAP loads, outdoor air and the unit schedule' },
+    lod400: { ar: 'مراجعة الحمل على الوحدات المعتمدة من الكتالوج، وجدول Equipment نهائي', en: 'Load check against the approved catalogue units, and the final equipment schedule' }
+  },
+  ets: {
+    concept: { ar: 'سعة الـ ETS ومساحة الغرفة و Schematic مبدئي', en: 'ETS capacity, room area and a preliminary schematic' },
+    lod200: { ar: 'حسابات المبادلات والطلمبات، و Schematic كامل، وبلان الغرفة', en: 'Heat exchanger and pump calculations, the full schematic and the room layout' },
+    lod400: { ar: 'موديل الغرفة بالمحابس والـ Supports والقواعد، وقطاعات وتفاصيل التركيب', en: 'Room model with valves, supports and plinths, with sections and installation details' }
+  },
+  duct: {
+    concept: { ar: 'Single line للدكت، ومقاسات الـ Shafts، وأماكن الوحدات', en: 'Single-line ducts, shaft sizes and unit locations' },
+    lod200: { ar: 'مقاسات Equal Friction، وموديل الدكت والـ Diffusers، وشيت تصميم', en: 'Equal-friction sizes, the duct and diffuser model, and a design sheet' },
+    lod400: { ar: 'Shop drawing: Fittings حقيقية، مناسيب، Hangers، Access doors، وقطاعات', en: 'Shop drawing: real fittings, levels, hangers, access doors and sections' }
+  },
+  garage: {
+    concept: { ar: 'هواء التهوية والدخان، واختيار Jet fans أو دكت، وأماكن الـ Shafts', en: 'Ventilation and smoke airflows, jet fans or ducted, and shaft locations' },
+    lod200: { ar: 'حسابات كاملة، وتوزيع المراوح والحساسات، وجدول المراوح', en: 'Full calculations, fan and sensor layout, and the fan schedule' },
+    lod400: { ar: 'Shop drawing بتثبيت المراوح والتنسيق مع الكمرات والخدمات التانية', en: 'Shop drawing with fan fixing and coordination with beams and other services' }
+  },
+  stair: {
+    concept: { ar: 'معايير التصميم، وهواء تقريبي، ومكان المروحة والـ Shaft', en: 'Design criteria, approximate airflow, and the fan and shaft location' },
+    lod200: { ar: 'حساب الهواء حسب NFPA 92، واختيار المروحة، و Riser diagram', en: 'Airflow per NFPA 92, fan selection and the riser diagram' },
+    lod400: { ar: 'Shop drawing للـ Shaft وفتحات الحقن والـ Relief damper وتفاصيل السطح', en: 'Shop drawing of the shaft, injection grilles, relief damper and roof details' }
+  },
+  fire: {
+    concept: { ar: 'تصنيف الخطورة، ونوع النظام، وحجم الخزان والطلمبة تقريبي', en: 'Hazard classification, system type, and approximate tank and pump sizes' },
+    lod200: { ar: 'توزيع الرشاشات، ومقاسات المواسير، وحساب هيدروليكي', en: 'Sprinkler layout, pipe sizes and the hydraulic calculation' },
+    lod400: { ar: 'Shop drawing: مناسيب، Hangers، Couplings، تنسيق مع الدكت، و Cut lengths', en: 'Shop drawing: levels, hangers, couplings, coordination with ducts, and cut lengths' }
+  },
+  'pump-room': {
+    concept: { ar: 'تصرف وضغط الطلمبات، ومساحة الغرفة، و Schematic', en: 'Pump flow and head, room area and a schematic' },
+    lod200: { ar: 'ترتيب الغرفة، وخطوط السحب والطرد بالمقاسات، وبلان وقطاع', en: 'Room arrangement, sized suction and discharge lines, plan and section' },
+    lod400: { ar: 'موديل بالطلمبات المعتمدة والمحابس والـ Supports والقواعد، وتفاصيل تركيب', en: 'Model with the approved pumps, valves, supports and plinths, and installation details' }
+  },
+  ws: {
+    concept: { ar: 'الاستهلاك اليومي، وحجم الخزانات، ونظام التغذية ومناطق الضغط', en: 'Daily demand, tank volumes, the supply system and pressure zones' },
+    lod200: { ar: 'Fixture units، ومقاسات المواسير، واختيار الطلمبات، و Riser', en: 'Fixture units, pipe sizes, pump selection and the riser' },
+    lod400: { ar: 'Shop drawing للحمامات: مناسيب المخارج، Sleeves، Supports، وتفاصيل', en: 'Bathroom shop drawings: outlet levels, sleeves, supports and details' }
+  },
+  dr: {
+    concept: { ar: 'أماكن الأعمدة والـ Shafts، ونظام الصرف والتهوية، ونقطة التوصيل', en: 'Stack and shaft locations, the drainage and vent system, and the connection point' },
+    lod200: { ar: 'مقاسات الفروع والأعمدة والتهوية، والميول، و Riser', en: 'Branch, stack and vent sizes, slopes and the riser' },
+    lod400: { ar: 'Shop drawing بالميول والمناسيب الحقيقية، Sleeves، وتفاصيل وغرف التفتيش', en: 'Shop drawing with real slopes and levels, sleeves, details and inspection chambers' }
+  }
+};

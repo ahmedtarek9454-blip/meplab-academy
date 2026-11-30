@@ -3,7 +3,7 @@ import { getLocale } from '@/lib/i18n';
 import { getSession } from '@/lib/auth';
 import { WHATSAPP } from '@/lib/whatsapp';
 import { PAY_INSTAPAY, PAY_VODAFONE_CASH } from '@/lib/pricing';
-import { TRACKS, GROUPS, MONTH, DUE, WINNERS, MONTHLY_PRICE_EGP, STUDENT_FREE_MONTHS, FULL_MARK_DISCOUNT_PCT, PROJECT_CLASSROOM_URL } from '@/lib/data/monthlyProject';
+import { TRACKS, GROUPS, LEVELS, TRACK_LEVELS, levelOpen, MONTH, DUE, WINNERS, MONTHLY_PRICE_EGP, STUDENT_FREE_MONTHS, FULL_MARK_DISCOUNT_PCT, PROJECT_CLASSROOM_URL } from '@/lib/data/monthlyProject';
 
 export const metadata = {
   title: 'المشروع الشهري — اختار مسارك واشتغل على مشروع حقيقي | MEP LAB',
@@ -35,9 +35,9 @@ export default async function MonthlyProjectPage() {
   const month = monthName(MONTH, ar);
   const wa = (text: string) => (WHATSAPP ? `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}` : 'https://m.me/MEPLAB.EGY');
   /** join link: the projects' Classroom when it exists, otherwise WhatsApp with the chosen track in the message */
-  const joinFor = (track?: string) => PROJECT_CLASSROOM_URL || wa(ar
-    ? `السلام عليكم، عايز أشترك في مشروع ${monthName(MONTH, true)}${track ? `، مسار ${track}` : ''}. إيميل حسابي على الموقع: `
-    : `Hello, I'd like to join the ${monthName(MONTH, false)} project${track ? `, ${track} track` : ''}. My site account e-mail: `);
+  const joinFor = (track?: string, level?: string) => PROJECT_CLASSROOM_URL || wa(ar
+    ? `السلام عليكم، عايز أشترك في مشروع ${monthName(MONTH, true)}${track ? `، مسار ${track}` : ''}${level ? `، مستوى ${level}` : ''}. إيميل حسابي على الموقع: `
+    : `Hello, I'd like to join the ${monthName(MONTH, false)} project${track ? `, ${track} track` : ''}${level ? `, ${level} level` : ''}. My site account e-mail: `);
   /** numbering follows the order on the page: group by group */
   const ORDER = GROUPS.flatMap((g) => TRACKS.filter((t) => t.group === g.id).map((t) => t.id));
   const cta = ar ? 'اختار مسارك وابدأ' : 'Pick your track and start';
@@ -45,6 +45,7 @@ export default async function MonthlyProjectPage() {
   const faq: [string, string][] = ar
     ? [
         ['لازم أكون مشترك في كورس؟', 'لأ. أي مهندس عنده حساب على الموقع يقدر يشترك، وأول مشروع ببلاش.'],
+        ['أختار أنهي مستوى؟', 'Concept لو عايز تفهم التصميم من أوله. LOD 200 لو هدفك مكتب تصميم. LOD 400 لو هدفك مكتب فني و Shop drawings. وتقدر تاخد نفس المسار بمستوى أعلى الشهر اللي بعده.'],
         ['أختار أنهي مسار؟', 'اللي ناقصك في شغلك أو اللي عايز تشتغل فيه. كل شهر بتختار مسار واحد، وتقدر تغيّره الشهر اللي بعده.'],
         ['يعني إيه خصم 50%؟', `لو مشروعك طلع صح بالكامل (${100} من ${100})، الشهر اللي بعده بنص التمن.`],
         ['مين بيصحح؟', 'م/ أحمد طارق بنفسه. كل بند بياخد درجة وملاحظة مكتوبة: إيه الصح، وإيه الغلط، وكان المفروض يتعمل إزاي.'],
@@ -54,6 +55,7 @@ export default async function MonthlyProjectPage() {
       ]
     : [
         ['Do I need to be in a course?', 'No. Any engineer with a site account can join, and the first project is free.'],
+        ['Which level do I pick?', 'Concept to understand design from the start. LOD 200 if you aim for a design office. LOD 400 if you aim for a technical office and shop drawings. You can take the same track at a higher level the next month.'],
         ['Which track do I pick?', 'The one you are missing at work or want to move into. You pick one track a month and can change it the next month.'],
         ['What is the 50% discount?', 'If your project is fully correct (100 out of 100), your next month is half price.'],
         ['Who grades it?', 'Eng. Ahmed Tarek himself. Every item gets a score and a written note: what is right, what is wrong, and how it should have been done.'],
@@ -92,6 +94,7 @@ export default async function MonthlyProjectPage() {
             <dl className="divide-y divide-line text-[15px]">
               {[
                 [ar ? 'المسارات' : 'Tracks', GROUPS.map((g) => `${L(g)} (${TRACKS.filter((t) => t.group === g.id).length})`).join(' · ')],
+                [ar ? 'المستويات' : 'Levels', LEVELS.map((l) => l.name).join(' · ')],
                 [ar ? 'آخر معاد للتسليم' : 'Due', dayName(DUE, ar)],
                 [ar ? 'التصحيح' : 'Graded out of', `${total}`],
                 [ar ? `لو جبت ${total}` : `Score ${total}`, ar ? `خصم ${FULL_MARK_DISCOUNT_PCT}% على الشهر الجاي` : `${FULL_MARK_DISCOUNT_PCT}% off next month`]
@@ -135,7 +138,25 @@ export default async function MonthlyProjectPage() {
         <div className="container-x py-14">
           <div className="eyebrow">{ar ? `مشاريع ${month}` : `${month} projects`}</div>
           <h2 className="h-section">{ar ? 'انت عايز مشروع في إيه؟' : 'What do you want a project in?'}</h2>
-          <p className="mt-3 max-w-2xl text-lg leading-8 text-ink-soft">{ar ? 'اختار مسار واحد للشهر ده. افتح أي مسار وشوف المطلوب والتسليم والتصحيح قبل ما تبدأ.' : 'Pick one track for this month. Open any track to see the scope, the submission and the grading before you start.'}</p>
+          <p className="mt-3 max-w-2xl text-lg leading-8 text-ink-soft">{ar ? 'اختار مسار واحد ومستوى واحد للشهر ده. افتح أي مسار وشوف المطلوب والتسليم في كل مستوى قبل ما تبدأ.' : 'Pick one track and one level for this month. Open any track to see the scope and what you submit at each level before you start.'}</p>
+
+          {/* levels */}
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            {LEVELS.map((l, i) => (
+              <div key={l.id} className="sheet p-5">
+                <div className="flex items-baseline justify-between gap-3">
+                  <h3 className="text-xl font-bold text-ink" dir="ltr">{l.name}</h3>
+                  <span className="text-sm text-ink-mute">{ar ? `مستوى ${i + 1}` : `Level ${i + 1}`}</span>
+                </div>
+                <p className="mt-1 font-bold text-brand-blue">{L(l.tag)}</p>
+                <dl className="mt-4 space-y-3 text-[15px] leading-7">
+                  <div><dt className="text-sm text-ink-mute">{ar ? 'هنديك' : 'We give you'}</dt><dd className="text-ink">{L(l.given)}</dd></div>
+                  <div><dt className="text-sm text-ink-mute">{ar ? 'هتطلّع' : 'You produce'}</dt><dd className="text-ink">{L(l.make)}</dd></div>
+                </dl>
+                <p className="mt-4 border-t border-line pt-3 text-sm text-ink-soft">{L(l.fits)}</p>
+              </div>
+            ))}
+          </div>
 
           {GROUPS.map((g) => (
           <div key={g.id} className="mt-9">
@@ -173,7 +194,21 @@ export default async function MonthlyProjectPage() {
                         </ul>
                       </div>
                     </div>
-                    <a href={joinFor(L(t.name))} target="_blank" rel="noopener" className="btn-red mt-7">{ar ? `ابدأ مسار ${t.name.ar}` : `Start the ${t.name.en} track`}</a>
+                    <h4 className="mt-7 font-bold text-ink">{ar ? 'اختار المستوى وابدأ' : 'Pick your level and start'}</h4>
+                    <ul className="mt-3">
+                      {LEVELS.map((l) => {
+                        const on = levelOpen(t.id, l.id);
+                        return (
+                          <li key={l.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line py-3">
+                            <span className="w-32 shrink-0 font-bold text-ink" dir="ltr" style={{ textAlign: ar ? 'right' : 'left' }}>{l.name}</span>
+                            <span className="min-w-[12rem] flex-1 leading-7 text-ink-soft">{L(TRACK_LEVELS[t.id][l.id])}</span>
+                            {on
+                              ? <a href={joinFor(L(t.name), l.name)} target="_blank" rel="noopener" className="btn-red btn-sm shrink-0">{ar ? 'ابدأ' : 'Start'}</a>
+                              : <span className="shrink-0 rounded-[3px] border border-line px-3 py-1.5 text-sm text-ink-mute">{ar ? 'قريبًا' : 'Soon'}</span>}
+                          </li>
+                        );
+                      })}
+                    </ul>
                   </div>
                   <div>
                     <h4 className="font-bold text-ink">{ar ? `بيتصحح إزاي (من ${total})` : `How it is graded (out of ${total})`}</h4>
@@ -235,17 +270,17 @@ export default async function MonthlyProjectPage() {
               {ar ? (
                 <>
                   <Step n={1} h="اعمل حساب على الموقع" d="لو عندك حساب، اتخطى الخطوة دي." />
-                  <Step n={2} h="اختار مسارك" d="افتح المسار اللي عايزه ودوس ابدأ، وابعت إيميل حسابك على واتساب." />
+                  <Step n={2} h="اختار المسار والمستوى" d="افتح المسار، ودوس ابدأ قدام المستوى اللي عايزه (Concept أو LOD 200 أو LOD 400)، وابعت إيميل حسابك على واتساب." />
                   <Step n={3} h="ادفع، لو مش أول مشروع" d={`${MONTHLY_PRICE_EGP} جنيه إنستاباي على ${PAY_INSTAPAY} أو فودافون كاش على ${PAY_VODAFONE_CASH}، وابعت صورة التحويل.`} />
-                  <Step n={4} h="اشتغل واسأل وسلّم" d="هيوصلك كود Google Classroom. تسأل عليه وانت شغال، وتسلّم ملفاتك قبل آخر معاد." />
+                  <Step n={4} h="استلم الداتا، واشتغل واسأل وسلّم" d="هيوصلك كود Google Classroom وعليه ملفات المشروع حسب مستواك. تسأل عليه وانت شغال، وتسلّم ملفاتك قبل آخر معاد." />
                   <Step n={5} h="استلم التصحيح" d={`درجة وملاحظات على كل بند. ولو ${total} من ${total}، الشهر الجاي بخصم ${FULL_MARK_DISCOUNT_PCT}%.`} />
                 </>
               ) : (
                 <>
                   <Step n={1} h="Make a site account" d="Skip this if you already have one." />
-                  <Step n={2} h="Pick your track" d="Open the track you want, tap start, and send your account e-mail on WhatsApp." />
+                  <Step n={2} h="Pick the track and the level" d="Open the track, tap start next to the level you want (Concept, LOD 200 or LOD 400), and send your account e-mail on WhatsApp." />
                   <Step n={3} h="Pay, unless it is your first project" d={`${MONTHLY_PRICE_EGP} EGP by InstaPay to ${PAY_INSTAPAY} or Vodafone Cash to ${PAY_VODAFONE_CASH}, then send the receipt.`} />
-                  <Step n={4} h="Work, ask, submit" d="You get the Google Classroom code. Ask there as you work, and hand in your files before the due date." />
+                  <Step n={4} h="Get the data, work, ask, submit" d="You get the Google Classroom code, with the project files for your level. Ask there as you work, and hand in your files before the due date." />
                   <Step n={5} h="Get your grading" d={`A score and notes on every item. Score ${total} out of ${total} and next month is ${FULL_MARK_DISCOUNT_PCT}% off.`} />
                 </>
               )}
