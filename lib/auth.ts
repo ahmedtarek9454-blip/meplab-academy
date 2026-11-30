@@ -39,14 +39,14 @@ export async function requireUser(next = '/dashboard') {
 
 /**
  * Every service needs an account with a complete profile (Hamada, 30 Nov 2026):
- * no account → sign-up (then back here); missing department / university / graduation year / previous course → profile.
+ * no account → sign-up (then back here); missing WhatsApp / department / university / country / graduation year → profile. Admins pass.
  * Without the database keys accounts can't work, so nothing is gated.
  */
 export async function requireMember(next: string) {
   const s = await getSession();
   if (!SUPABASE_READY) return s;
   if (!s.user) redirect(`/signup?gate=1&next=${encodeURIComponent(next)}`);
-  if (missingProfile(s.profile, s.user.user_metadata)) redirect(`/profile?complete=1&next=${encodeURIComponent(next)}`);
+  if (!s.isAdmin && missingProfile(s.profile, s.user.user_metadata)) redirect(`/profile?complete=1&next=${encodeURIComponent(next)}`);
   return s;
 }
 
