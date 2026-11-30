@@ -38,7 +38,7 @@ export default async function Footer() {
         </div>
       </div>
       <div className="border-t border-line">
-        <div className="container-x py-5 text-xs text-ink-mute">© {new Date().getFullYear()} MEP LAB. {t.footer_rights}</div>
+        <div className="container-x flex flex-wrap justify-between gap-3 py-5 text-xs text-ink-mute"><span>© {new Date().getFullYear()} MEP LAB. {t.footer_rights}</span><a href="/privacy" className="hover:text-ink">{t.nav_courses === 'Courses' ? 'Privacy policy' : 'سياسة الخصوصية'}</a></div>
       </div>
     </footer>
   );
