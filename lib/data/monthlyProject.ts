@@ -10,6 +10,9 @@
  * To start a new month: change MONTH and DUE, edit the tracks' briefs, move last month's top 3 into WINNERS.
  */
 
+/** the page is live only when Hamada approves it (NEXT_PUBLIC_MONTHLY_PROJECT=1, or flip this to true) */
+export const MONTHLY_PROJECT_LIVE = process.env.NEXT_PUBLIC_MONTHLY_PROJECT === '1';
+
 export const MONTHLY_PRICE_EGP = 200;
 export const FULL_MARK_DISCOUNT_PCT = 50;
 /** free months for Revit Mechanical diploma students — Hamada can change the number */

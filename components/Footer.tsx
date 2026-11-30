@@ -5,13 +5,14 @@ import { JOBS_ENABLED } from '@/lib/features';
 import { SUPABASE_READY } from '@/lib/supabase/env';
 
 import { getT } from '@/lib/i18n';
+import { MONTHLY_PROJECT_LIVE } from '@/lib/data/monthlyProject';
 
 export default async function Footer() {
   const { t } = await getT();
   const wa = WHATSAPP;
   const fb = process.env.NEXT_PUBLIC_FACEBOOK_URL || 'https://facebook.com/MEPLAB.EGY';
   const links = [
-    ['/courses', t.nav_courses], ['/cv-check', t.nav_cv], ['/cv-builder', t.nav_courses === 'Courses' ? 'Build a CV' : 'اعمل CV'], ['/at-tools', 'AT Tools'], ['/general-notes', 'General Notes'], ['/monthly-project', t.nav_courses === 'Courses' ? 'Monthly project' : 'المشروع الشهري'],
+    ['/courses', t.nav_courses], ['/cv-check', t.nav_cv], ['/cv-builder', t.nav_courses === 'Courses' ? 'Build a CV' : 'اعمل CV'], ['/at-tools', 'AT Tools'], ['/general-notes', 'General Notes'], ...(MONTHLY_PROJECT_LIVE ? [['/monthly-project', t.nav_courses === 'Courses' ? 'Monthly project' : 'المشروع الشهري']] : []),
     ...(JOBS_ENABLED && SUPABASE_READY ? [['/jobs', t.nav_jobs]] : []),
     ...(SUPABASE_READY ? [['/download', t.nav_download], ['/profile', t.nav_profile]] : []), ['/#about', t.about_tag]
   ];

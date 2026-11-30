@@ -5,6 +5,7 @@ import { getSession } from '@/lib/auth';
 import { signOut } from '@/app/login/actions';
 import { SUPABASE_READY } from '@/lib/supabase/env';
 import { JOBS_ENABLED } from '@/lib/features';
+import { MONTHLY_PROJECT_LIVE } from '@/lib/data/monthlyProject';
 
 export default async function Header() {
   const { t, locale } = await getT();
@@ -16,7 +17,7 @@ export default async function Header() {
     { href: '/cv-builder', label: locale === 'ar' ? 'اعمل CV' : 'Build a CV' },
     { href: '/at-tools', label: 'AT Tools' },
     { href: '/general-notes', label: 'General Notes' },
-    { href: '/monthly-project', label: locale === 'ar' ? 'المشروع الشهري' : 'Monthly project' },
+    ...(MONTHLY_PROJECT_LIVE ? [{ href: '/monthly-project', label: locale === 'ar' ? 'المشروع الشهري' : 'Monthly project' }] : []),
     ...(JOBS_ENABLED ? [{ href: '/jobs', label: t.nav_jobs }] : []),
     ...(SUPABASE_READY ? [{ href: '/download', label: t.nav_download }] : []),
     { href: '/#about', label: t.about_tag },

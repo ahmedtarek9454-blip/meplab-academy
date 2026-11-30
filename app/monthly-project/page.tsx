@@ -3,6 +3,8 @@ import { getLocale } from '@/lib/i18n';
 import { requireMember } from '@/lib/auth';
 import { WHATSAPP } from '@/lib/whatsapp';
 import { PAY_INSTAPAY, PAY_VODAFONE_CASH } from '@/lib/pricing';
+import { notFound } from 'next/navigation';
+import { MONTHLY_PROJECT_LIVE } from '@/lib/data/monthlyProject';
 import { TRACKS, COMING_TRACKS, GROUPS, LEVELS, TRACK_LEVELS, levelOpen, MONTH, DUE, WINNERS, MONTHLY_PRICE_EGP, STUDENT_FREE_MONTHS, FULL_MARK_DISCOUNT_PCT, PROJECT_CLASSROOM_URL } from '@/lib/data/monthlyProject';
 
 export const metadata = {
@@ -27,6 +29,7 @@ const Step = ({ n, h, d }: { n: number; h: string; d: string }) => (
 );
 
 export default async function MonthlyProjectPage() {
+  if (!MONTHLY_PROJECT_LIVE) notFound();
   const locale = await getLocale();
   const ar = locale === 'ar';
   const { user } = await requireMember('/monthly-project');
