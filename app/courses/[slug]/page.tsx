@@ -27,6 +27,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { title, description, openGraph: { title, description, url: `https://meplab.net/courses/${slug}` } };
 }
 
+/** intro videos kept with the site (small, web-encoded), by course slug */
+const LOCAL_INTRO: Record<string, { src: string; poster: string }> = {
+  'revit-mechanical': { src: '/courses/revit-mechanical-intro.mp4', poster: '/courses/revit-mechanical-intro.jpg' }
+};
+
 export default async function CoursePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const { t, locale } = await getT();
@@ -48,7 +53,9 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
   const lessons = lines(L(c, 'curriculum', locale));
   const outcomes = lines(L(c, 'outcomes', locale));
   const audience = lines(L(c, 'audience', locale));
+  // a link in the course's preview_url (YouTube, Vimeo, Drive) wins; otherwise the intro kept with the site, if there is one
   const embed = videoEmbed(c.preview_url);
+  const ownIntro = !embed ? LOCAL_INTRO[c.slug as string] : undefined;
   const soon = c.status === 'soon';
   const ar = locale === 'ar';
   const levelLabel = c.level === 'advanced' ? t.level_advanced : c.level === 'intermediate' ? t.level_intermediate : t.level_beginner;
@@ -76,8 +83,8 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
             <p className="mt-4 max-w-2xl text-lg leading-8 text-ink-soft">{L(c, 'desc', locale)}</p>
             {!isLive && <p className="mt-3 max-w-2xl text-sm leading-7 text-ink-mute">{t.recorded_note}</p>}
             <div className="mt-6 flex flex-wrap gap-3">
-              {embed && <a href="#intro" className="btn-red">{ar ? 'اتفرّج على الفيديو التعريفي' : 'Watch the free intro'}</a>}
-              <a href="#enroll" className={embed ? 'btn-ghost' : 'btn-red'}>{soon ? (ar ? 'بلّغني لما ينزل' : 'Notify me') : !SUPABASE_READY ? (ar ? 'احجز مكانك' : 'Book your seat') : (ar ? 'اشترك' : 'Enrol')}</a>
+              {(embed || ownIntro) && <a href="#intro" className="btn-red">{ar ? 'اتفرّج على الفيديو التعريفي' : 'Watch the free intro'}</a>}
+              <a href="#enroll" className={embed || ownIntro ? 'btn-ghost' : 'btn-red'}>{soon ? (ar ? 'بلّغني لما ينزل' : 'Notify me') : !SUPABASE_READY ? (ar ? 'احجز مكانك' : 'Book your seat') : (ar ? 'اشترك' : 'Enrol')}</a>
             </div>
           </div>
           <CourseArt course={c} palette={{ bg: '#F7F8FA', line: '#1D2329', soft: 'rgba(31,95,175,.16)', accent: soon ? '#9AA3AE' : sys.color }} className="hidden aspect-[16/10] overflow-hidden rounded-[3px] border-[1.5px] border-ink lg:block" />
@@ -93,13 +100,20 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
               <iframe src={embed} className="h-full w-full" allowFullScreen loading="lazy" title={ar ? 'الفيديو التعريفي' : 'Intro video'} allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" />
             </div>
             </div>
+          ) : ownIntro ? (
+            <div id="intro" className="scroll-mt-24">
+            <h2 className="display mb-3 text-2xl">{ar ? 'الفيديو التعريفي — ببلاش' : 'Free intro video'}</h2>
+            <video controls preload="metadata" playsInline poster={ownIntro.poster} className="aspect-video w-full rounded-[3px] bg-ink">
+              <source src={ownIntro.src} type="video/mp4" />
+            </video>
+            </div>
           ) : c.cover_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={c.cover_url} alt="" className="aspect-video w-full rounded-sheet border border-line object-cover" />
           ) : null}
 
           {/* title block of facts */}
-          <dl className={`card grid grid-cols-2 overflow-hidden sm:grid-cols-4 ${embed || c.cover_url ? 'mt-6' : ''}`}>
+          <dl className={`card grid grid-cols-2 overflow-hidden sm:grid-cols-4 ${embed || ownIntro || c.cover_url ? 'mt-6' : ''}`}>
             {facts.map((f, i) => (
               <div key={f.k} className={`border-line px-4 py-3 ${i % 2 ? 'border-s' : ''} ${i > 1 ? 'border-t sm:border-t-0' : ''} ${i === 2 ? 'sm:border-s' : ''}`}>
                 <dt className="tb-k">{f.k}</dt>
