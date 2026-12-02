@@ -12,8 +12,8 @@
 
 /** the page is live only when Hamada approves it (NEXT_PUBLIC_MONTHLY_PROJECT=1, or flip this to true) */
 export const MONTHLY_PROJECT_LIVE = true; // Hamada, 30 Nov 2026: show it in the menu as "coming soon"
-/** joining is open (prices, payment, Classroom). Until then every start button is "tell me when it starts". */
-export const MONTHLY_OPEN = process.env.NEXT_PUBLIC_MONTHLY_OPEN === '1';
+/** joining is open (Hamada, 2 Dec 2026: open at 200 EGP). Set NEXT_PUBLIC_MONTHLY_OPEN=0 to go back to "notify me" buttons. */
+export const MONTHLY_OPEN = process.env.NEXT_PUBLIC_MONTHLY_OPEN !== '0';
 
 export const MONTHLY_PRICE_EGP = 200;
 export const FULL_MARK_DISCOUNT_PCT = 50;
