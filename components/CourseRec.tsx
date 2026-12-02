@@ -9,7 +9,7 @@ type Loc = 'ar' | 'en';
  * After the CV result: ONE course suggestion that fits what the CV is missing.
  * Rules are simple on purpose (Hamada can read and change them):
  *  - Revit / BIM / Navisworks missing, or a BIM / technical-office / site role → Revit Mechanical diploma
- *  - HVAC roles, or HVAC design words missing (load, duct, HAP…) → HVAC design course
+ *  - HVAC roles, or HVAC design words missing (load, duct, HAP…) → HVAC Load Estimation course (HAP)
  *  - fire / plumbing / electrical roles → that course (shows "notify me" while it is still "soon")
  *  - anything outside MEP → nothing
  */
@@ -22,7 +22,7 @@ function pick(roleId: string, discipline: string | null, missing: string[]): { s
   if (roleId === 'plumbing') return { slug: 'plumbing-design', why: 'plumb' };
   if (roleId === 'elec_design' || roleId === 'elec_site' || discipline === 'elec') return { slug: 'electrical-design', why: 'elec' };
   if (roleId === 'bim' || REVIT_RE.test(miss)) return { slug: 'revit-mechanical', why: 'revit' };
-  if (['hvac_design', 'sales', 'fm'].includes(roleId) || HVAC_RE.test(miss)) return { slug: 'hvac-design-fundamentals', why: 'hvac' };
+  if (['hvac_design', 'sales', 'fm'].includes(roleId) || HVAC_RE.test(miss)) return { slug: 'hvac-load-estimation', why: 'hvac' };
   if (discipline === 'mep' || discipline === 'mech' || ['site', 'tech_office', 'estimation'].includes(roleId)) return { slug: 'revit-mechanical', why: 'revit' };
   return null;
 }
@@ -30,14 +30,14 @@ function pick(roleId: string, discipline: string | null, missing: string[]): { s
 const WHY = {
   ar: {
     revit: 'الـ CV بتاعك ناقصه Revit / BIM، ودي من أكتر الحاجات اللي الشركات بتطلبها في وظايف الميكانيكا دلوقتي.',
-    hvac: 'الـ CV بتاعك محتاج يقوى في تصميم التكييف: حساب الأحمال، الدكت، واختيار المعدات.',
+    hvac: 'الـ CV بتاعك محتاج يقوى في تصميم التكييف، وأول خطوة فيه حساب الأحمال على HAP.',
     fire: 'إنت في مجال مكافحة الحريق، والكورس ده معمول لده بالظبط.',
     plumb: 'إنت في مجال الصحي، والكورس ده معمول لده بالظبط.',
     elec: 'إنت في مجال الكهربا، والكورس ده معمول لده بالظبط.'
   },
   en: {
     revit: 'Your CV is missing Revit / BIM, one of the most requested skills in mechanical jobs right now.',
-    hvac: 'Your CV needs stronger HVAC design: load calculation, ductwork and equipment selection.',
+    hvac: 'Your CV needs stronger HVAC design, and its first step is load calculation on HAP.',
     fire: 'You work in fire protection, and this course is built for exactly that.',
     plumb: 'You work in plumbing, and this course is built for exactly that.',
     elec: 'You work in electrical, and this course is built for exactly that.'

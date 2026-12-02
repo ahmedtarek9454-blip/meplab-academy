@@ -4,12 +4,14 @@ import { SHOW_PRICES } from '@/lib/features';
  * Selling prices. A course listed here shows its price (even while other prices stay hidden)
  * and is charged at the discounted amount on checkout.
  * Hamada, 29 Nov 2026: Revit Mechanical diploma = 1200 EGP, 30% off → 840 EGP.
+ * Hamada, 2 Dec 2026: HVAC Load Estimation = 600 EGP, 50% off → 300 EGP.
  *   list  = the price before the discount (overrides the database price)
  *   pct   = discount percent (0 = no discount)
  *   until = optional last day of the offer, YYYY-MM-DD (Cairo); after it the list price applies
  */
 export const PROMOS: Record<string, { list: number; pct: number; until?: string }> = {
-  'revit-mechanical': { list: 1200, pct: 30 }
+  'revit-mechanical': { list: 1200, pct: 30 },
+  'hvac-load-estimation': { list: 600, pct: 50 }
 };
 
 /** Payment accounts shown at checkout (Hamada, 29 Nov 2026). */
