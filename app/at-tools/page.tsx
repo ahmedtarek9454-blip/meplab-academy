@@ -7,10 +7,10 @@ export const metadata = {
   openGraph: { images: ['/at-tools/poster.jpg'] }
 };
 
-const VERSION = '1.5.1';
+const VERSION = '1.5.2';
 /** the download asks for a site account first (app/at-tools/download), then hands over the setup file */
 const SETUP = '/at-tools/download';
-const VIDEO = `/at-tools/at-tools-${VERSION}.mp4`;
+const VIDEO = '/at-tools/at-tools.mp4';
 
 type G = { name: string; ar: string; en: string; items: [string, string, string][] };
 // [tool, what it does in Arabic, in English]
@@ -44,7 +44,7 @@ const GROUPS: G[] = [
     ['Drainage slopes', 'يلاقي الصرف الفلات أو أقل من الميل ويطبّق الميل اللي تختاره', 'Finds flat or under-sloped drainage and applies your slope'],
     ['Auto Tag', 'تاج للـ View كله بمسافات ثابتة ومن غير تداخل', 'Tags the whole view at fixed spacing, without overlaps'],
     ['Insulation', 'العزل بالقواعد حسب النوع والمقاس، على الموديل كله مرة واحدة', 'Insulation by rules for type and size, across the model at once'],
-    ['Supports & Hangers', 'Hangers على مسافات ثابتة والـ Rod بيوصل للبلاطة أو الكمرة', 'Hangers at fixed spacing, rods run up to the slab or beam'],
+    ['Supports & Hangers', 'Hangers على مسافات ثابتة والـ Rod بيوصل للبلاطة أو الكمرة، ونوع الـ Support حسب السيستم: Clevis للمواسير الدايرية زي الحريق، و Trapeze للدكت والـ Trays', 'Hangers at fixed spacing with rods up to the slab or beam, and the support type set by system: clevis for round pipes such as fire, trapeze for ducts and trays'],
     ['Riser Diagram', 'Riser diagram من الموديل بالـ Levels وألوان الأنظمة', 'A riser diagram from the model, with levels and system colours'],
     ['Model Health', 'يفحص الموديل ويصدّر التقرير Excel', 'Checks the model and exports the report to Excel']
   ] }
