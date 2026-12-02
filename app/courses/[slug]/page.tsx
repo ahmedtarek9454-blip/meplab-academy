@@ -29,7 +29,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 /** intro videos kept with the site (small, web-encoded), by course slug */
 const LOCAL_INTRO: Record<string, { src: string; poster: string }> = {
-  'revit-mechanical': { src: '/courses/revit-mechanical-intro.mp4', poster: '/courses/revit-mechanical-intro.jpg' }
+  'revit-mechanical': { src: '/courses/revit-mechanical-intro.mp4', poster: '/courses/revit-mechanical-intro.jpg' },
+  'hvac-load-estimation': { src: '/courses/hvac-load-estimation-intro.mp4', poster: '/courses/hvac-load-estimation-intro.jpg' }
 };
 
 export default async function CoursePage({ params }: { params: Promise<{ slug: string }> }) {
