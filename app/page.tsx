@@ -158,7 +158,7 @@ export default async function Home() {
                 
               </h2>
               <p className="mt-4 max-w-xl text-lg leading-8 text-ink-soft">{ar ? 'مشروع يناير: غرفة طلمبات حريق على Revit من الـ Concept لحد LOD 200. تسلّمه، ويرجعلك بدرجة من 100 وملاحظات مكتوبة على كل بند' : 'January\'s project: a fire pump room in Revit from Concept to LOD 200. Hand it in and get it back with a score out of 100 and written notes on every item'}</p>
-              <p className="mt-3 text-ink-soft">{ar ? `الشهر ده ببلاش، و${COHORT.seats} مكان بس` : `Free this month, ${COHORT.seats} seats only`}</p>
+              <p className="mt-3 text-ink-soft">{ar ? 'الشهر ده ببلاش، والأماكن محدودة' : 'Free this month, limited seats'}</p>
               <Link href="/monthly-project" className="btn-ghost mt-7 px-6 py-3.5 text-base">{ar ? 'احجز مكانك' : 'Book your seat'}</Link>
             </div>
             <div className="rounded-[3px] border-[1.5px] border-ink bg-white">

@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'المشروع الشهري: غرفة طلمبات حريق حقيقية، الشهر ده ببلاش | MEP LAB',
-  description: 'مشروع غرفة طلمبات حريق على Revit، متصحح بدرجة من 100 وملاحظات مكتوبة. الشهر الأول مجاني و100 مكان بس.'
+  description: 'مشروع غرفة طلمبات حريق على Revit، متصحح بالأحمر بند بند وبدرجة من 100. الشهر ده ببلاش والأماكن محدودة.'
 };
 
 const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
@@ -49,11 +49,13 @@ export default async function MonthlyProjectPage({ searchParams }: { searchParam
   }
   const left = taken == null ? null : Math.max(0, COHORT.seats - taken);
   const full = left === 0;
+  /** the seat count is never shown (Hamada, 21 Dec 2026); only a 'few left' note near the end */
+  const almostFull = left != null && left > 0 && left <= 10;
   const opensAt = `${day(COHORT.opensAt, ar)} ${ar ? 'الساعة 8 بالليل بتوقيت القاهرة' : 'at 8 PM Cairo time'}`;
 
   const timeline: [string, string, string][] = [
     [COHORT.opensAt, ar ? 'التسجيل يفتح' : 'Booking opens', ar ? '8 بالليل، والأماكن بالأسبقية' : '8 PM, first come first served'],
-    [COHORT.closesAt, ar ? 'التسجيل يقفل' : 'Booking closes', ar ? 'أو لما الـ 100 مكان يخلصوا' : 'or when the 100 seats are gone'],
+    [COHORT.closesAt, ar ? 'التسجيل يقفل' : 'Booking closes', ar ? 'أو لما الأماكن تخلص' : 'or when the seats are gone'],
     [COHORT.start, ar ? 'الملفات تنزل والشغل يبدأ' : 'Files out, work starts', ar ? 'على Google Classroom' : 'On Google Classroom'],
     [COHORT.conceptDue, ar ? 'تسليم الـ Concept' : 'Concept due', ar ? 'الفيدباك بيرجع في خلال يومين' : 'Feedback within two days'],
     [COHORT.lod200Due, ar ? 'تسليم LOD 200' : 'LOD 200 due', ar ? 'التسليم النهائي' : 'Final submission'],
@@ -100,7 +102,7 @@ export default async function MonthlyProjectPage({ searchParams }: { searchParam
   const faq: [string, string][] = ar
     ? [
         ['مجاني فعلاً؟', 'أيوه، الشهر ده كله مجاني. بعده الاشتراك ' + MONTHLY_PRICE_EGP + ' جنيه في الشهر، ومفيش أي التزام.'],
-        ['ليه 100 مكان بس؟', 'لأن التصحيح بالإيد: كل مشروع بيتراجع كامل وبياخد درجة وملاحظات مكتوبة على كل بند.'],
+        ['ليه الأماكن محدودة؟', 'لأن التصحيح بالإيد: كل مشروع بيتراجع كامل وبياخد درجة وملاحظات مكتوبة على كل بند.'],
         ['مين بيصحح؟', 'م/ أحمد طارق بنفسه.'],
         ['عندي Revit أقدم من 2025', 'للأسف الموديل مش هيفتح. محتاج 2025 أو أحدث.'],
         ['ليه مشروع واحد بس؟', 'عشان أول شهر نركّز على مشروع واحد ونصححه صح. المسارات التانية (التغذية والصرف، الأحمال، الـ ETS) بتفتح في الشهور الجاية.'],
@@ -110,7 +112,7 @@ export default async function MonthlyProjectPage({ searchParams }: { searchParam
       ]
     : [
         ['Is it really free?', `Yes, this whole month is free. After that it is ${MONTHLY_PRICE_EGP} EGP a month, with no commitment.`],
-        ['Why only 100 seats?', 'Grading is by hand: every project is reviewed in full, with a score and written notes on every item.'],
+        ['Why are seats limited?', 'Grading is by hand: every project is reviewed in full, with a score and written notes on every item.'],
         ['Who grades it?', 'Eng. Ahmed Tarek himself.'],
         ['My Revit is older than 2025', 'Sorry, the model will not open. You need 2025 or newer.'],
         ['Why only one project?', 'The first month focuses on one project graded properly. Other tracks (water supply and drainage, heat loads, ETS) open in the coming months.'],
@@ -144,7 +146,7 @@ export default async function MonthlyProjectPage({ searchParams }: { searchParam
               <a href="#book" className="btn-red px-6 py-3.5 text-base">
                 {mine ? (ar ? 'حجزك' : 'Your booking') : state === 'soon' ? (ar ? 'بلّغني لما التسجيل يفتح' : 'Notify me when it opens') : state === 'closed' ? (ar ? 'التسجيل اتقفل' : 'Booking closed') : full ? (ar ? 'انضم لقايمة الانتظار' : 'Join the waiting list') : (ar ? 'احجز مكانك' : 'Book your seat')}
               </a>
-              <span className="text-ink-soft">{ar ? 'الشهر ده ببلاش · 100 مكان بس' : 'Free this month · 100 seats only'}</span>
+              <span className="text-ink-soft">{ar ? 'الشهر ده ببلاش · الأماكن محدودة' : 'Free this month · limited seats'}</span>
             </div>
           </div>
 
@@ -166,13 +168,9 @@ export default async function MonthlyProjectPage({ searchParams }: { searchParam
                 </div>
               ))}
             </dl>
-            {left != null && state === 'open' && (
+            {state === 'open' && (
               <div className="border-t-[1.5px] border-ink px-5 py-4">
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className="font-bold text-ink">{full ? (ar ? 'الأماكن خلصت' : 'All seats taken') : ar ? `فاضل ${left} مكان من ${COHORT.seats}` : `${left} of ${COHORT.seats} seats left`}</span>
-                  <span className="text-sm text-ink-mute" dir="ltr">{taken}/{COHORT.seats}</span>
-                </div>
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-line" aria-hidden><div className="h-full bg-brand-red" style={{ width: `${Math.min(100, ((taken ?? 0) / COHORT.seats) * 100)}%` }} /></div>
+                <span className="font-bold text-ink">{full ? (ar ? 'الأماكن خلصت، وفي قايمة انتظار' : 'All seats are taken; there is a waiting list') : almostFull ? (ar ? 'فاضل أماكن قليلة' : 'Only a few seats left') : (ar ? 'الأماكن محدودة والحجز بالأسبقية' : 'Limited seats, first come first served')}</span>
               </div>
             )}
           </div>
@@ -268,7 +266,7 @@ export default async function MonthlyProjectPage({ searchParams }: { searchParam
 
             {sp.booked === 'seat' || mine?.status === 'seat' ? (
               <div className="mt-5" role="status">
-                <p className="text-lg font-bold text-green-800">{ar ? 'مكانك محجوز.' : 'Your seat is booked.'}{mine ? (ar ? ` رقمك ${mine.n} من ${COHORT.seats}.` : ` You are ${mine.n} of ${COHORT.seats}.`) : ''}</p>
+                <p className="text-lg font-bold text-green-800">{ar ? 'مكانك محجوز.' : 'Your seat is booked.'}</p>
                 {PROJECT_CLASSROOM_URL ? (
                   <>
                     <p className="mt-3 leading-7 text-ink-soft">{ar ? `ادخل الكلاس على Google Classroom في خلال ${COHORT.classroomHours} ساعة عشان المكان ميروحش. الملفات هتنزل هناك ${day(COHORT.start, true)}.` : `Join the Google Classroom within ${COHORT.classroomHours} hours so you keep the seat. The files go up there on ${day(COHORT.start, false)}.`}</p>
@@ -280,7 +278,7 @@ export default async function MonthlyProjectPage({ searchParams }: { searchParam
               </div>
             ) : sp.booked === 'wait' || mine?.status === 'wait' ? (
               <div className="mt-5" role="status">
-                <p className="text-lg font-bold text-ink">{ar ? 'انت في قايمة الانتظار' : 'You are on the waiting list'}{mine ? (ar ? ` رقم ${mine.n}.` : `, number ${mine.n}.`) : '.'}</p>
+                <p className="text-lg font-bold text-ink">{ar ? 'انت في قايمة الانتظار.' : 'You are on the waiting list.'}</p>
                 <p className="mt-3 leading-7 text-ink-soft">{ar ? 'أي مكان يفضى هيروح لأول واحد في القايمة، وهنكلمك على الواتساب. ولو ملحقتش، ليك أولوية في الشهر الجاي.' : 'Any seat that frees up goes to the first person on the list, and we will message you on WhatsApp. If not, you get priority next month.'}</p>
               </div>
             ) : state === 'soon' ? (
@@ -314,7 +312,7 @@ export default async function MonthlyProjectPage({ searchParams }: { searchParam
               </div>
             ) : (
               <form action={bookSeat} className="mt-5 space-y-5">
-                <p className="leading-7 text-ink-soft">{full ? (ar ? 'الـ 100 مكان خلصوا. سجّل في قايمة الانتظار، وأي مكان يفضى هيروح لأول واحد فيها.' : 'All 100 seats are taken. Join the waiting list: any seat that frees up goes to the first person on it.') : (ar ? `${left != null ? `فاضل ${left} مكان. ` : ''}الحجز بالأسبقية، وحجز واحد لكل حساب.` : `${left != null ? `${left} seats left. ` : ''}First come first served, one booking per account.`)}</p>
+                <p className="leading-7 text-ink-soft">{full ? (ar ? 'الأماكن خلصت. سجّل في قايمة الانتظار، وأي مكان يفضى هيروح لأول واحد فيها.' : 'All seats are taken. Join the waiting list: any seat that frees up goes to the first person on it.') : (ar ? `${almostFull ? 'فاضل أماكن قليلة. ' : 'الأماكن محدودة. '}الحجز بالأسبقية، وحجز واحد لكل حساب.` : `${almostFull ? 'Only a few seats left. ' : 'Limited seats. '}First come first served, one booking per account.`)}</p>
                 {err && <p className="rounded-[3px] bg-red-50 p-3 font-semibold text-red-800" role="alert">{err}</p>}
                 <div>
                   <label htmlFor="source" className="label">{ar ? 'عرفتنا منين؟' : 'Where did you hear about it?'}</label>
