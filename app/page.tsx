@@ -8,7 +8,7 @@ import CourseCard from '@/components/CourseCard';
 import { Mark } from '@/components/Logo';
 import { RedlinePlan, RedlineCv } from '@/components/Redline';
 import { buildNotes } from '@/lib/notes/generalNotes';
-import { MONTHLY_PROJECT_LIVE, MONTHLY_OPEN, MONTHLY_PRICE_EGP, TRACKS, LEVELS, GROUPS } from '@/lib/data/monthlyProject';
+import { MONTHLY_PROJECT_LIVE, TRACKS, LEVELS, GROUPS, COHORT } from '@/lib/data/monthlyProject';
 
 export default async function Home() {
   const { t, locale } = await getT();
@@ -155,11 +155,11 @@ export default async function Home() {
             <div>
               <h2 className="h-section">
                 {ar ? 'المشروع الشهري' : 'The monthly project'}
-                {!MONTHLY_OPEN && <span className="ms-3 align-middle font-sans text-base font-bold text-ink-mute">{ar ? 'قريبًا' : 'Coming soon'}</span>}
+                
               </h2>
-              <p className="mt-4 max-w-xl text-lg leading-8 text-ink-soft">{ar ? 'كل شهر مشروع زي اللي بيوصل المكتب الفني. تختار المسار والمستوى، تشتغل عليه، وتسلّمه، ويرجعلك بدرجة من 100 وملاحظات مكتوبة على كل بند' : 'Each month, a project like the ones a technical office gets. Pick the track and level, work on it, hand it in, and get it back with a score out of 100 and written notes on every item'}</p>
-              <p className="mt-3 text-ink-soft">{ar ? `أول مشروع ببلاش، وبعده ${MONTHLY_PRICE_EGP} جنيه في الشهر` : `The first project is free, then ${MONTHLY_PRICE_EGP} EGP a month`}</p>
-              <Link href="/monthly-project" className="btn-ghost mt-7 px-6 py-3.5 text-base">{MONTHLY_OPEN ? (ar ? 'اختار مسارك' : 'Pick your track') : (ar ? 'شوف المسارات وبلّغني' : 'See the tracks and get notified')}</Link>
+              <p className="mt-4 max-w-xl text-lg leading-8 text-ink-soft">{ar ? 'مشروع يناير: غرفة طلمبات حريق على Revit من الـ Concept لحد LOD 200. تسلّمه، ويرجعلك بدرجة من 100 وملاحظات مكتوبة على كل بند' : 'January\'s project: a fire pump room in Revit from Concept to LOD 200. Hand it in and get it back with a score out of 100 and written notes on every item'}</p>
+              <p className="mt-3 text-ink-soft">{ar ? `الشهر ده ببلاش، و${COHORT.seats} مكان بس` : `Free this month, ${COHORT.seats} seats only`}</p>
+              <Link href="/monthly-project" className="btn-ghost mt-7 px-6 py-3.5 text-base">{ar ? 'احجز مكانك' : 'Book your seat'}</Link>
             </div>
             <div className="rounded-[3px] border-[1.5px] border-ink bg-white">
               <div className="grid grid-cols-[2.5rem,1fr] gap-3 border-b-[1.5px] border-ink px-5 py-3 text-sm font-bold text-ink-mute sm:grid-cols-[2.5rem,11rem,1fr]">
@@ -170,7 +170,7 @@ export default async function Home() {
                   <li key={x.id} className="grid grid-cols-[2.5rem,1fr] gap-3 px-5 py-3 sm:grid-cols-[2.5rem,11rem,1fr]">
                     <span className="text-ink-mute" dir="ltr" style={{ fontVariantNumeric: 'tabular-nums' }}>{String(i + 1).padStart(2, '0')}</span>
                     <span className="font-bold text-ink">{(ar ? x.name.ar : x.name.en).replace(/ \(.*\)/, '')}</span>
-                    <span className="col-start-2 text-ink-soft sm:col-start-3">{ar ? x.title.ar : x.title.en}</span>
+                    <span className="col-start-2 text-ink-soft sm:col-start-3">{ar ? x.title.ar : x.title.en}<span className={`ms-2 text-xs font-bold ${x.id === COHORT.trackId ? 'text-brand-red' : 'text-ink-mute'}`}>{x.id === COHORT.trackId ? (ar ? 'مشروع يناير' : 'January') : (ar ? 'قريبًا' : 'Soon')}</span></span>
                   </li>
                 ))}
               </ol>

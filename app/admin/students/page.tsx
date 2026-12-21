@@ -30,6 +30,7 @@ export default async function Students({ searchParams }: { searchParams: Promise
         <h1 className="h-section">طلاب الكورسات</h1>
         <div className="flex flex-wrap gap-2">
           <a href="/api/admin/members.csv" className="btn-blue">تحميل كل الأعضاء ({members ?? 0}) Excel</a>
+          <a href="/api/admin/monthly-bookings.csv" className="btn-ghost">حجوزات المشروع الشهري Excel</a>
           <Link href="/admin/tasks" className="btn-ghost">التاسكات والتصحيح</Link>
           <Link href="/admin" className="btn-ghost">لوحة الأدمن</Link>
         </div>
