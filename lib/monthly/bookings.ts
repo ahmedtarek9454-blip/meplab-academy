@@ -2,7 +2,7 @@
  * Monthly-project seat bookings on Netlify Blobs (no database migration needed).
  * Keys: `<cohort>/seat/<userId>` for the first COHORT.seats bookings, `<cohort>/wait/<userId>` after that.
  * One booking per account. Each row also goes to Hamada's members sheet (lib/sheet.ts).
- * Off Netlify (local dev) the store falls back to memory so the page can be tried; on Netlify errors are real.
+ * Only in development (next dev) does the store fall back to memory; in production a storage error is a real error, never a silent loss.
  */
 import { getStore } from '@netlify/blobs';
 import { COHORT } from '@/lib/data/monthlyProject';
@@ -22,7 +22,7 @@ export type Booking = {
   created_at: string;
 };
 
-const ON_NETLIFY = !!(process.env.NETLIFY || process.env.NETLIFY_BLOBS_CONTEXT || process.env.CONTEXT);
+const ON_NETLIFY = process.env.NODE_ENV === 'production';
 const mem = new Map<string, string>();
 
 function blob() {
