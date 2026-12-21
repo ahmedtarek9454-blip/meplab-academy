@@ -25,6 +25,47 @@ export const PROJECT_CLASSROOM_URL: string | null = process.env.NEXT_PUBLIC_PROJ
 export const MONTH = '2026-12'; // YYYY-MM
 export const DUE = '2026-12-28'; // YYYY-MM-DD
 
+/**
+ * The current cohort (Hamada, 21 Dec 2026): ONE project for everyone, the first month free,
+ * 100 seats booked first come first served, then a waiting list.
+ * Terms and plan: https://claude.ai/artifact/Bweb5LV67hU23RToVVvPqS
+ * Times are Cairo (+02:00). To test booking before it opens, set MONTHLY_BOOKING_FORCE_OPEN=1 (never on production).
+ */
+export const COHORT = {
+  id: '2027-01',
+  trackId: 'pump-room',
+  levels: ['concept', 'lod200'] as LevelId[],
+  seats: 100,
+  free: true,
+  opensAt: '2026-12-25T20:00:00+02:00',
+  closesAt: '2026-12-31T23:59:59+02:00',
+  start: '2027-01-01',
+  conceptDue: '2027-01-10',
+  lod200Due: '2027-01-24',
+  results: '2027-01-31',
+  nextMonth: '2027-02-07',
+  revit: '2025',
+  classroomHours: 48
+};
+/** where a booker heard about it — asked once, to see which channel works */
+export const BOOKING_SOURCES: { id: string; ar: string; en: string }[] = [
+  { id: 'linkedin', ar: 'لينكدإن', en: 'LinkedIn' },
+  { id: 'facebook-page', ar: 'صفحة MEP LAB على فيسبوك', en: 'MEP LAB Facebook page' },
+  { id: 'facebook-group', ar: 'جروب على فيسبوك', en: 'A Facebook group' },
+  { id: 'instagram', ar: 'انستجرام', en: 'Instagram' },
+  { id: 'youtube', ar: 'يوتيوب', en: 'YouTube' },
+  { id: 'whatsapp', ar: 'واتساب', en: 'WhatsApp' },
+  { id: 'friend', ar: 'صاحب أو زميل', en: 'A friend or colleague' },
+  { id: 'other', ar: 'حاجة تانية', en: 'Something else' }
+];
+export type BookingState = 'soon' | 'open' | 'closed';
+export function bookingState(now = Date.now()): BookingState {
+  if (process.env.MONTHLY_BOOKING_FORCE_OPEN === '1') return 'open';
+  if (now < Date.parse(COHORT.opensAt)) return 'soon';
+  if (now > Date.parse(COHORT.closesAt)) return 'closed';
+  return 'open';
+}
+
 type T2 = { ar: string; en: string };
 export type Group = 'hvac' | 'fire' | 'plumbing';
 export const GROUPS: { id: Group; ar: string; en: string }[] = [
