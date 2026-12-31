@@ -4,7 +4,7 @@ import { getLocale } from '@/lib/i18n';
 import { memberGate } from '@/lib/auth';
 import ContactButtons from '@/components/ContactButtons';
 import { notifyMonthly, bookSeat } from './actions';
-import { seatsTaken, myBooking, type Booking } from '@/lib/monthly/bookings';
+import { seatsTaken, myBooking, groupUrl, type Booking } from '@/lib/monthly/bookings';
 import {
   MONTHLY_PROJECT_LIVE, ALL_TRACKS, LEVELS, TRACK_LEVELS, COHORT, BOOKING_SOURCES, bookingState,
   MONTHLY_PRICE_EGP, FULL_MARK_DISCOUNT_PCT, STUDENT_FREE_MONTHS, PROJECT_CLASSROOM_URL
@@ -47,6 +47,8 @@ export default async function MonthlyProjectPage({ searchParams }: { searchParam
   } catch {
     taken = null;
   }
+  /** only for people who hold a seat */
+  const group = mine?.status === 'seat' ? await groupUrl().catch(() => null) : null;
   const left = taken == null ? null : Math.max(0, COHORT.seats - taken);
   const full = left === 0;
   /** the seat count is never shown (Hamada, 21 Dec 2026); only a 'few left' note near the end */
@@ -275,7 +277,9 @@ export default async function MonthlyProjectPage({ searchParams }: { searchParam
                 ) : (
                   <p className="mt-3 leading-7 text-ink-soft">{ar ? `ملفات المشروع في الصفحة اللي تحت، ولينكها هيوصلك كمان على الواتساب اللي في حسابك.` : `The project files are on the page below, and the link will also reach you on the WhatsApp in your account.`}</p>
                 )}
-                <Link href="/monthly-project/files" className={PROJECT_CLASSROOM_URL ? 'btn-ghost mt-5' : 'btn-red mt-5'}>{ar ? 'افتح ملفات المشروع' : 'Open the project files'}</Link>
+                {group && <p className="mt-3 leading-7 text-ink-soft">{ar ? 'ادخل جروب الواتساب بتاع المشروع. لينك الملفات وكل المواعيد بتنزل فيه.' : 'Join the project WhatsApp group. The files link and all dates are posted there.'}</p>}
+                {group && <a href={group} target="_blank" rel="noopener noreferrer" className="btn-red me-3 mt-5">{ar ? 'ادخل جروب المشروع' : 'Join the project group'}</a>}
+                <Link href="/monthly-project/files" className={PROJECT_CLASSROOM_URL || group ? 'btn-ghost mt-5' : 'btn-red mt-5'}>{ar ? 'افتح ملفات المشروع' : 'Open the project files'}</Link>
               </div>
             ) : sp.booked === 'wait' || mine?.status === 'wait' ? (
               <div className="mt-5" role="status">

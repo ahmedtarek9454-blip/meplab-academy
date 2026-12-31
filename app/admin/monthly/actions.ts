@@ -2,7 +2,7 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/auth';
-import { allBookings, filesUrl, markSent, setFilesUrl } from '@/lib/monthly/bookings';
+import { allBookings, filesUrl, markSent, setFilesUrl, setGroupUrl } from '@/lib/monthly/bookings';
 import { SEAT_MESSAGE, waDigits } from '@/lib/monthly/message';
 
 export async function saveFilesUrl(formData: FormData) {
@@ -12,6 +12,15 @@ export async function saveFilesUrl(formData: FormData) {
   try { ok = ok || new URL(raw).protocol === 'https:'; } catch { ok = false; }
   if (!ok) redirect('/admin/monthly?err=url');
   await setFilesUrl(raw);
+  revalidatePath('/admin/monthly');
+  redirect(`/admin/monthly?saved=${raw ? '1' : '0'}`);
+}
+
+export async function saveGroupUrl(formData: FormData) {
+  await requireAdmin();
+  const raw = String(formData.get('url') || '').trim();
+  if (raw && !/^https:\/\/chat\.whatsapp\.com\/[\w-]+(\?\S*)?$/.test(raw)) redirect('/admin/monthly?err=group');
+  await setGroupUrl(raw);
   revalidatePath('/admin/monthly');
   redirect(`/admin/monthly?saved=${raw ? '1' : '0'}`);
 }

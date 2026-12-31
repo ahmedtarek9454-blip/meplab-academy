@@ -1,15 +1,16 @@
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/auth';
 import SubmitButton from '@/components/SubmitButton';
-import { allBookings, filesUrl, sentMap } from '@/lib/monthly/bookings';
+import { allBookings, filesUrl, groupUrl, sentMap } from '@/lib/monthly/bookings';
 import { SEAT_MESSAGE, waDigits } from '@/lib/monthly/message';
-import { saveFilesUrl, openWhatsApp } from './actions';
+import { saveFilesUrl, saveGroupUrl, openWhatsApp } from './actions';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { robots: { index: false } };
 
 const ERR: Record<string, string> = {
   url: 'اللينك لازم يبدأ بـ https://',
+  group: 'لينك الجروب لازم يبدأ بـ https://chat.whatsapp.com/',
   phone: 'الرقم ده ناقص أو مش مكتوب صح، كلّمه بالإيميل.',
   nofiles: 'حط لينك ملفات المشروع الأول، وبعدها ابعت.'
 };
@@ -18,7 +19,7 @@ const ERR: Record<string, string> = {
 export default async function AdminMonthly({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const sp = await searchParams;
   await requireAdmin();
-  const [rows, url, sent] = await Promise.all([allBookings(), filesUrl(), sentMap()]);
+  const [rows, url, group, sent] = await Promise.all([allBookings(), filesUrl(), groupUrl(), sentMap()]);
   const seats = rows.filter((b) => b.status === 'seat');
   const waiting = rows.length - seats.length;
   const todo = seats.filter((b) => !sent[b.user_id]);
@@ -36,6 +37,15 @@ export default async function AdminMonthly({ searchParams }: { searchParams: Pro
       </div>
       {sp.err && <p className="mt-4 rounded-[3px] bg-red-50 p-3 font-semibold text-red-800" role="alert">{ERR[sp.err] || 'حصلت مشكلة، جرّب تاني.'}</p>}
       {sp.saved && <p className="mt-4 rounded-[3px] bg-green-50 p-3 font-semibold text-green-800" role="status">{sp.saved === '1' ? 'اللينك اتحفظ، واللي حاجزين شايفينه دلوقتي.' : 'اللينك اتشال.'}</p>}
+
+      <div className="card mt-6 p-6">
+        <h2 className="text-lg font-bold text-ink">جروب الواتساب</h2>
+        <p className="mt-1 text-sm leading-6 text-ink-mute">حط لينك الدعوة. أي حد يحجز مكان بيظهرله زرار يدخل الجروب على طول.</p>
+        <form action={saveGroupUrl} className="mt-4 flex flex-wrap gap-2">
+          <input name="url" type="url" defaultValue={group || ''} placeholder="https://chat.whatsapp.com/…" aria-label="لينك جروب الواتساب" className="input max-w-xl" dir="ltr" />
+          <SubmitButton className="btn-red">احفظ</SubmitButton>
+        </form>
+      </div>
 
       <div className="card mt-6 p-6">
         <h2 className="text-lg font-bold text-ink">ملفات المشروع</h2>

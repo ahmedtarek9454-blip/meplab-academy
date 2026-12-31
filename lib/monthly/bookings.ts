@@ -103,6 +103,13 @@ export async function filesUrl(cohort = COHORT.id): Promise<string | null> {
 export async function setFilesUrl(url: string, cohort = COHORT.id) {
   await setText(FILES_KEY(cohort), url);
 }
+/** invite link of the month's WhatsApp group, shown to seat holders right after booking */
+export async function groupUrl(cohort = COHORT.id): Promise<string | null> {
+  return (await getText(`${cohort}/meta/group`)) || null;
+}
+export async function setGroupUrl(url: string, cohort = COHORT.id) {
+  await setText(`${cohort}/meta/group`, url);
+}
 /** when the WhatsApp message to this person was last opened from /admin/monthly */
 export async function markSent(userId: string, cohort = COHORT.id) {
   await setText(SENT_KEY(userId, cohort), new Date().toISOString());
