@@ -273,8 +273,9 @@ export default async function MonthlyProjectPage({ searchParams }: { searchParam
                     <a href={PROJECT_CLASSROOM_URL} target="_blank" rel="noopener" className="btn-red mt-5">{ar ? 'ادخل الكلاس' : 'Join the class'}</a>
                   </>
                 ) : (
-                  <p className="mt-3 leading-7 text-ink-soft">{ar ? `لينك الكلاس هيوصلك على الواتساب اللي في حسابك. ادخله في خلال ${COHORT.classroomHours} ساعة من وصوله عشان المكان ميروحش. الملفات هتنزل ${day(COHORT.start, true)}.` : `The class link will reach you on the WhatsApp in your account. Join within ${COHORT.classroomHours} hours so you keep the seat. The files go up on ${day(COHORT.start, false)}.`}</p>
+                  <p className="mt-3 leading-7 text-ink-soft">{ar ? `ملفات المشروع في الصفحة اللي تحت، ولينكها هيوصلك كمان على الواتساب اللي في حسابك.` : `The project files are on the page below, and the link will also reach you on the WhatsApp in your account.`}</p>
                 )}
+                <Link href="/monthly-project/files" className={PROJECT_CLASSROOM_URL ? 'btn-ghost mt-5' : 'btn-red mt-5'}>{ar ? 'افتح ملفات المشروع' : 'Open the project files'}</Link>
               </div>
             ) : sp.booked === 'wait' || mine?.status === 'wait' ? (
               <div className="mt-5" role="status">
