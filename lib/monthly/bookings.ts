@@ -82,3 +82,42 @@ export async function allBookings(cohort = COHORT.id): Promise<Booking[]> {
   };
   return [...(await read('seat')), ...(await read('wait'))];
 }
+
+/* ---- the project's files: one link Hamada pastes on /admin/monthly, shown only to people who hold a seat ---- */
+const FILES_KEY = (cohort: string) => `${cohort}/meta/files`;
+const SENT_KEY = (userId: string, cohort: string) => `${cohort}/sent/${userId}`;
+
+async function getText(k: string): Promise<string | null> {
+  const s = blob();
+  if (!s) return mem.get(k) ?? null;
+  try { return await s.get(k); } catch (e) { if (ON_NETLIFY) throw e; return mem.get(k) ?? null; }
+}
+async function setText(k: string, v: string) {
+  const s = blob();
+  if (!s) { mem.set(k, v); return; }
+  try { await s.set(k, v); } catch (e) { if (ON_NETLIFY) throw e; mem.set(k, v); }
+}
+export async function filesUrl(cohort = COHORT.id): Promise<string | null> {
+  return (await getText(FILES_KEY(cohort))) || null;
+}
+export async function setFilesUrl(url: string, cohort = COHORT.id) {
+  await setText(FILES_KEY(cohort), url);
+}
+/** invite link of the monthly-project WhatsApp group (one group for every month, so not tied to a cohort) */
+const GROUP_KEY = 'meta/group';
+export async function groupUrl(): Promise<string | null> {
+  return (await getText(GROUP_KEY)) || null;
+}
+export async function setGroupUrl(url: string) {
+  await setText(GROUP_KEY, url);
+}
+/** when the WhatsApp message to this person was last opened from /admin/monthly */
+export async function markSent(userId: string, cohort = COHORT.id) {
+  await setText(SENT_KEY(userId, cohort), new Date().toISOString());
+}
+export async function sentMap(cohort = COHORT.id): Promise<Record<string, string>> {
+  const ks = await keys(`${cohort}/sent/`);
+  const out: Record<string, string> = {};
+  for (let i = 0; i < ks.length; i += 50) await Promise.all(ks.slice(i, i + 50).map(async (k) => { out[k.split('/').pop()!] = (await getText(k)) || ''; }));
+  return out;
+}
