@@ -38,7 +38,8 @@ export const COHORT = {
   seats: 100,
   free: true,
   opensAt: '2026-12-25T20:00:00+02:00',
-  closesAt: '2026-12-31T23:59:59+02:00',
+  /** null = booking stays open and no closing date is shown; to close it set a time, e.g. '2027-01-04T23:59:59+02:00' */
+  closesAt: null as string | null,
   start: '2027-01-01',
   conceptDue: '2027-01-10',
   lod200Due: '2027-01-24',
@@ -62,7 +63,7 @@ export type BookingState = 'soon' | 'open' | 'closed';
 export function bookingState(now = Date.now()): BookingState {
   if (process.env.MONTHLY_BOOKING_FORCE_OPEN === '1') return 'open';
   if (now < Date.parse(COHORT.opensAt)) return 'soon';
-  if (now > Date.parse(COHORT.closesAt)) return 'closed';
+  if (COHORT.closesAt && now > Date.parse(COHORT.closesAt)) return 'closed';
   return 'open';
 }
 

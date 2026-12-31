@@ -55,7 +55,7 @@ export default async function MonthlyProjectPage({ searchParams }: { searchParam
 
   const timeline: [string, string, string][] = [
     [COHORT.opensAt, ar ? 'التسجيل يفتح' : 'Booking opens', ar ? '8 بالليل، والأماكن بالأسبقية' : '8 PM, first come first served'],
-    [COHORT.closesAt, ar ? 'التسجيل يقفل' : 'Booking closes', ar ? 'أو لما الأماكن تخلص' : 'or when the seats are gone'],
+    ...(COHORT.closesAt ? [[COHORT.closesAt, ar ? 'التسجيل يقفل' : 'Booking closes', ar ? 'أو لما الأماكن تخلص' : 'or when the seats are gone'] as [string, string, string]] : []),
     [COHORT.start, ar ? 'الملفات تنزل والشغل يبدأ' : 'Files out, work starts', ar ? 'على Google Classroom' : 'On Google Classroom'],
     [COHORT.conceptDue, ar ? 'تسليم الـ Concept' : 'Concept due', ar ? 'الفيدباك بيرجع في خلال يومين' : 'Feedback within two days'],
     [COHORT.lod200Due, ar ? 'تسليم LOD 200' : 'LOD 200 due', ar ? 'التسليم النهائي' : 'Final submission'],
